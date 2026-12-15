@@ -1,0 +1,193 @@
+modules:
+  rovo:agent:
+    - key: traceguard-auditor
+      name: TraceGuard Auditor
+      description: Audit-readiness agent for regulated teams. Checks that every requirement is tested and every risk is controlled, explains gaps against IEC 62304 / ISO 14971, fixes them with you and publishes the evidence pack to Confluence.
+      prompt: resource:prompts;auditor.txt
+      conversationStarters:
+        - Are we audit ready for project IPUMP?
+        - Which safety-critical requirements have no test?
+        - Which risks have no verified control?
+        - Publish the audit evidence page for IPUMP
+      followUpPrompt: Suggest the single most useful next step to close the remaining audit gaps.
+      actions:
+        - get-audit-readiness
+        - get-requirement-trace
+        - create-missing-test
+        - link-risk-control
+        - record-test-result
+        - publish-evidence-page
+
+  action:
+    - key: get-audit-readiness
+      name: Get audit readiness
+      function: getAuditReadiness
+      actionVerb: GET
+      description: Runs the TraceGuard gap engine on a Jira project and returns coverage, audit-ready verdict and every traceability gap with its standard clause. Use for any question about audit readiness, coverage, untested requirements, failed or missing tests, stale evidence or unmitigated risks.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Jira project key, for example IPUMP. Leave empty to use the current project.
+        gapType:
+          title: Gap type filter
+          type: string
+          required: false
+          description: Optional filter, one of REQ_NO_TEST, TEST_FAILED, TEST_NOT_RUN, STALE_EVIDENCE, RISK_UNMITIGATED, RISK_CONTROL_UNVERIFIED, ORPHAN_TEST.
+    - key: get-requirement-trace
+      name: Get requirement trace
+      function: getRequirementTrace
+      actionVerb: GET
+      description: Returns the full trace chain of one Jira issue (requirement, test or risk) with linked tests, results, risks and gaps. Use when the user asks about a specific issue.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: Issue key such as IPUMP-5. Leave empty to use the issue currently open.
+    - key: create-missing-test
+      name: Create missing test
+      function: createMissingTest
+      actionVerb: CREATE
+      description: Creates a new test issue (label "test") and links it to a requirement. Only call after the user has confirmed the exact test summary.
+      inputs:
+        requirementKey:
+          title: Requirement key
+          type: string
+          required: true
+          description: Key of the requirement that the test verifies.
+        testSummary:
+          title: Test summary
+          type: string
+          required: true
+          description: One-line summary of the verification test, with boundary values.
+        testSteps:
+          title: Test steps
+          type: string
+          required: false
+          description: Short numbered test steps and expected results.
+    - key: link-risk-control
+      name: Link risk control
+      function: linkRiskControl
+      actionVerb: CREATE
+      description: Records an existing requirement as the risk control measure for a risk by linking them. Only call after the user confirms.
+      inputs:
+        riskKey:
+          title: Risk key
+          type: string
+          required: true
+          description: Key of the risk issue.
+        requirementKey:
+          title: Requirement key
+          type: string
+          required: true
+          description: Key of the requirement that controls the risk.
+    - key: record-test-result
+      name: Record test result
+      function: recordTestResult
+      actionVerb: UPDATE
+      description: Records a pass or fail result on a test issue. Only call when the user states the test was executed, and after they confirm.
+      inputs:
+        testKey:
+          title: Test key
+          type: string
+          required: true
+          description: Key of the test issue.
+        result:
+          title: Result
+          type: string
+          required: true
+          description: pass or fail
+        note:
+          title: Note
+          type: string
+          required: false
+          description: Optional note such as build number or tester.
+    - key: publish-evidence-page
+      name: Publish evidence page
+      function: publishEvidencePage
+      actionVerb: CREATE
+      description: Writes the audit evidence pack (verdict, gaps, traceability matrix, risk controls, sign-off table) as a new Confluence page. Only call after the user confirms.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Jira project key. Leave empty to use the current project.
+        spaceKey:
+          title: Confluence space key
+          type: string
+          required: false
+          description: Space to publish in. Leave empty to use the first space.
+        release:
+          title: Release
+          type: string
+          required: false
+          description: Release name for the page title, for example 2.1.
+
+  jira:projectPage:
+    - key: traceguard-matrix
+      title: TraceGuard
+      resource: matrix-ui
+      resolver:
+        function: resolver
+      render: native
+  jira:issuePanel:
+    - key: traceguard-panel
+      title: TraceGuard trace
+      resource: panel-ui
+      resolver:
+        function: resolver
+      render: native
+      icon: resource:icons;shield.svg
+  jira:adminPage:
+    - key: traceguard-admin
+      title: TraceGuard setup
+      resource: admin-ui
+      resolver:
+        function: resolver
+      render: native
+
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: getAuditReadiness
+      handler: index.getAuditReadiness
+    - key: getRequirementTrace
+      handler: index.getRequirementTrace
+    - key: createMissingTest
+      handler: index.createMissingTest
+    - key: linkRiskControl
+      handler: index.linkRiskControl
+    - key: recordTestResult
+      handler: index.recordTestResult
+    - key: publishEvidencePage
+      handler: index.publishEvidencePage
+
+resources:
+  - key: prompts
+    path: src/prompts
+  - key: icons
+    path: static/icons
+  - key: matrix-ui
+    path: src/frontend/matrix.jsx
+  - key: panel-ui
+    path: src/frontend/panel.jsx
+  - key: admin-ui
+    path: src/frontend/admin.jsx
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - manage:jira-project
+    - read:space:confluence
+    - read:page:confluence
+    - write:page:confluence
+
+app:
+  runtime:
+    name: nodejs22.x
+  id: ari:cloud:ecosystem::app/REPLACE_WITH_REGISTERED_APP_ID

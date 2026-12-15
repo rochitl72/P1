@@ -1,0 +1,18 @@
+{
+  "name": "traceguard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TraceGuard: audit-ready traceability Rovo agent for regulated teams (Atlassian Forge)",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test test/",
+    "lint": "forge lint"
+  },
+  "dependencies": {
+    "@forge/api": "^8.6.0",
+    "@forge/bridge": "^7.5.0",
+    "@forge/react": "^12.6.1",
+    "@forge/resolver": "^2.0.2",
+    "react": "^18.3.1"
+  }
+}
