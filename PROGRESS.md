@@ -1,14 +1,18 @@
-# Progress log
+﻿# Progress log
 
 Newest first. Anyone (or any machine) picking this up: read **Next steps** first.
 
 ## Next steps
 
-1. Register the app with Atlassian (needs a Forge Developer Space; waiting on the owner's OK to create one and accept the Forge terms):
-   `cd app && forge register traceguard -s <developer-space-id> -y` (this writes the real app id into `manifest.yml`).
-2. `forge deploy`, then `forge install --site one-atlas-hmfl.atlassian.net --product jira` and the same with `--product confluence`.
-3. Jira settings, Apps, TraceGuard setup, Load demo data (project IPUMP).
-4. Open Rovo chat, pick TraceGuard Auditor, ask "Are we audit ready for project IPUMP?". Fix whatever breaks.
+1. In Jira: Settings, Apps, TraceGuard setup, Load demo data (project IPUMP). Needs a signed-in browser.
+2. Open Rovo chat, pick TraceGuard Auditor, ask "Are we audit ready for project IPUMP?". Fix whatever breaks.
+3. Deploy to production and create the installation link (day 6).
+
+## Done on 15 Dec
+
+- Developer Space "TraceGuard" created (id a26f59f1-a1e6-4b6a-9125-32fa501ab746), Forge terms accepted with the owner's OK.
+- App registered (id in manifest.yml), deployed to development, installed in Jira and Confluence on one-atlas-hmfl.
+- Run Forge only from PowerShell on Windows. Running it from Git Bash deleted the saved Forge login once.
 
 ## Setup notes
 
@@ -26,3 +30,4 @@ Newest first. Anyone (or any machine) picking this up: read **Next steps** first
 - Demo dataset InsulinPump v2 (22 requirements, 20 tests, 10 risks) with 11 planned gaps; unit tests confirm the engine finds exactly those (`npm test`, 4 passing).
 - Checked licences: AndroidAPS is AGPL-3.0, oref0 is MIT. We only reuse public safety concepts, no code.
 - Blocked: `forge create/register` needs a Developer Space and acceptance of Forge terms and usage pricing. Asked the owner.
+
