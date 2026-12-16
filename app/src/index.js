@@ -8,6 +8,7 @@ import {
   createIssue,
   linkIssues,
   addComment,
+  setLabels,
   siteUrl,
   roleOf,
   jira,
@@ -15,6 +16,7 @@ import {
 import { findSpace, createPage, evidenceHtml } from './lib/confluence';
 import { seedProject, seedIssues, seedLinks, seedStale } from './lib/seed';
 import { PROJECT } from './lib/seedData';
+import { getHistory, recordSnapshot, seedDemoHistory, clearHistory } from './lib/history';
 import { route } from '@forge/api';
 
 /* ------------------------------------------------------------------ */
@@ -162,6 +164,11 @@ export async function recordTestResult(payload) {
   });
   const note = (payload?.note || '').toString().trim();
   await addComment(key, `TraceGuard: result recorded as ${result.toUpperCase()}.${note ? ' ' + note : ''}`);
+  if (result === 'pass') {
+    // A fresh passing result clears the live-guard flag on the requirements this test verifies.
+    const linked = (t.fields.issuelinks || []).map((l) => (l.outwardIssue || l.inwardIssue)?.key).filter(Boolean);
+    await Promise.all(linked.map((k) => setLabels(k, [], ['needs-reverification']).catch(() => null)));
+  }
   return { testKey: key, result };
 }
 
@@ -197,7 +204,8 @@ resolver.define('getMatrix', async ({ payload, context }) => {
   const projectKey = payload?.projectKey || context?.extension?.project?.key;
   if (!projectKey) return { error: 'No project in context.' };
   const [report, base] = await Promise.all([runAnalysis(projectKey), siteUrl()]);
-  return { projectKey, base, ...report };
+  const history = await recordSnapshot(projectKey, report.summary);
+  return { projectKey, base, history, ...report };
 });
 
 resolver.define('getIssueTrace', async ({ context }) => {
@@ -216,6 +224,26 @@ resolver.define('publishEvidence', async ({ payload, context }) => {
   return publishEvidencePage({ projectKey, spaceKey: payload?.spaceKey, release: payload?.release });
 });
 
+resolver.define('resetDemo', async ({ payload }) => {
+  const projectKey = (payload?.projectKey || PROJECT.key).toUpperCase();
+  const p = await jira(route`/rest/api/3/project/${projectKey}`);
+  if (!String(p.description || '').includes('Demo project for TraceGuard')) {
+    throw new Error(`${projectKey} is not a TraceGuard demo project, so I will not delete anything from it.`);
+  }
+  let deleted = 0;
+  for (let round = 0; round < 4; round++) {
+    const jql = `project = "${projectKey}" ORDER BY key ASC`;
+    const d = await jira(route`/rest/api/3/search/jql?jql=${jql}&fields=${'summary'}&maxResults=${100}`);
+    const keys = (d.issues || []).map((i) => i.key);
+    if (!keys.length) break;
+    for (let i = 0; i < keys.length; i += 10) {
+      await Promise.all(keys.slice(i, i + 10).map((k) => jira(route`/rest/api/3/issue/${k}?deleteSubtasks=true`, { method: 'DELETE' }).then(() => deleted++)));
+    }
+  }
+  await clearHistory(projectKey);
+  return { deleted, message: `Deleted ${deleted} demo issues.` };
+});
+
 resolver.define('seedStep', async ({ payload }) => {
   const projectKey = (payload?.projectKey || PROJECT.key).toUpperCase();
   switch (payload?.step) {
@@ -227,9 +255,38 @@ resolver.define('seedStep', async ({ payload }) => {
       return seedLinks({ projectKey });
     case 'stale':
       return seedStale({ projectKey });
+    case 'history': {
+      const n = await seedDemoHistory(projectKey);
+      return { message: `Added ${n} days of sample coverage history for the trend chart.` };
+    }
     default:
       throw new Error('Unknown seed step');
   }
 });
+
+/* ------------------------------------------------------------------ */
+/* Live guard: runs when a Jira issue is updated (event, no polling)    */
+/* ------------------------------------------------------------------ */
+
+export async function reqGuard(event) {
+  const items = event?.changelog?.items || [];
+  if (!items.some((i) => i.field === 'summary' || i.field === 'description')) return;
+  const key = event?.issue?.key;
+  if (!key) return;
+  const issue = await getIssue(key);
+  const labels = issue.fields.labels || [];
+  if (roleOf(labels) !== 'requirement' || labels.includes('needs-reverification')) return;
+  const jql = `issue in linkedIssues("${key}") AND labels = "test"`;
+  const d = await jira(route`/rest/api/3/search/jql?jql=${jql}&fields=${'labels,status'}&maxResults=${50}`);
+  const passed = (d.issues || []).filter(
+    (t) => (t.fields.labels || []).includes('result-pass') || t.fields.status?.statusCategory?.key === 'done',
+  );
+  if (!passed.length) return;
+  await setLabels(key, ['needs-reverification']);
+  await addComment(
+    key,
+    `TraceGuard live guard: this requirement was edited after ${passed.map((t) => t.key).join(', ')} passed. Re-run the test and record the result to clear this flag; until then it counts as stale evidence in the audit.`,
+  );
+}
 
 export const handler = resolver.getDefinitions();

@@ -7,6 +7,7 @@ const STEPS = [
   ['issues', 'Create 22 requirements, 20 tests and 10 risks'],
   ['links', 'Link tests and risk controls to requirements'],
   ['stale', 'Edit one requirement after its test passed'],
+  ['history', 'Add sample coverage history for the trend chart'],
 ];
 
 function App() {
@@ -14,6 +15,21 @@ function App() {
   const [log, setLog] = useState([]);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState(null);
+  const [confirmReset, setConfirmReset] = useState(false);
+
+  const reset = async () => {
+    setConfirmReset(false);
+    setRunning(true);
+    setError(null);
+    setLog(['Deleting the demo issues…']);
+    try {
+      const r = await invoke('resetDemo', { projectKey });
+      setLog([`✓ ${r.message}`]);
+    } catch (e) {
+      setError(e.message || String(e));
+    }
+    setRunning(false);
+  };
 
   const run = async () => {
     setRunning(true);
@@ -52,8 +68,27 @@ function App() {
         <Button appearance="primary" onClick={run} isDisabled={running || !projectKey}>
           {running ? 'Loading demo…' : 'Load demo data'}
         </Button>
+        {confirmReset ? (
+          <>
+            <Button appearance="danger" onClick={reset} isDisabled={running}>
+              Yes, delete all issues in {projectKey}
+            </Button>
+            <Button onClick={() => setConfirmReset(false)}>Cancel</Button>
+          </>
+        ) : (
+          <Button onClick={() => setConfirmReset(true)} isDisabled={running || !projectKey}>
+            Reset demo
+          </Button>
+        )}
         {running ? <Spinner /> : null}
       </Inline>
+      {confirmReset ? (
+        <SectionMessage appearance="warning" title="This deletes every issue in the demo project">
+          <Text>
+            Only projects created by the demo loader can be reset. After resetting, click Load demo data to rebuild the original dataset.
+          </Text>
+        </SectionMessage>
+      ) : null}
       {log.length ? (
         <Stack space="space.050">
           {log.map((l, i) => (
