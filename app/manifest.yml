@@ -144,6 +144,21 @@ modules:
           required: false
           description: Release name for the page title, for example 2.1.
 
+  rovo:mcp:
+    - key: traceguard-mcp
+      name: TraceGuard
+      tools:
+        - get-audit-readiness
+        - get-requirement-trace
+        - create-missing-test
+        - publish-evidence-page
+
+  trigger:
+    - key: requirement-change-guard
+      function: reqGuard
+      events:
+        - avi:jira:updated:issue
+
   jira:projectPage:
     - key: traceguard-matrix
       title: TraceGuard
@@ -182,6 +197,8 @@ modules:
       handler: index.recordTestResult
     - key: publishEvidencePage
       handler: index.publishEvidencePage
+    - key: reqGuard
+      handler: index.reqGuard
 
 resources:
   - key: prompts
@@ -206,6 +223,7 @@ permissions:
     - read:page:confluence
     - write:page:confluence
     - write:space:confluence
+    - storage:app
 
 app:
   runtime:

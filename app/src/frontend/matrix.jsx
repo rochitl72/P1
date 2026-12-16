@@ -20,13 +20,32 @@ import ForgeReconciler, {
   TabPanel,
   Textfield,
   Label,
+  LineChart,
   xcss,
 } from '@forge/react';
-import { invoke } from '@forge/bridge';
+import { invoke, rovo } from '@forge/bridge';
 
 const SEV = { high: 'removed', medium: 'moved', low: 'default' };
 const RESULT = { passed: 'success', failed: 'removed', 'not-run': 'default' };
 const RISK = { controlled: 'success', unverified: 'moved', unmitigated: 'removed' };
+
+const PROMPTS = {
+  REQ_NO_TEST: (g) => `${g.issueKey} has no test. Propose a specific verification test for it and, once I confirm, create it.`,
+  TEST_FAILED: (g) => `${g.issueKey} has a failing linked test. Explain the audit impact and the fastest way to resolve it.`,
+  TEST_NOT_RUN: (g) => `${g.issueKey} has a linked test with no result. What should I do to close this gap?`,
+  STALE_EVIDENCE: (g) => `${g.issueKey} changed after its test passed. Explain what must be re-verified and how to clear the flag.`,
+  RISK_UNMITIGATED: (g) => `Risk ${g.issueKey} has no risk control. Suggest the best existing requirement to control it, or wording for a new one.`,
+  RISK_CONTROL_UNVERIFIED: (g) => `Risk ${g.issueKey} is controlled by requirements without a passing test. What is the shortest path to verified control?`,
+  ORPHAN_TEST: (g) => `Test ${g.issueKey} is not linked to any requirement. Which requirement should it trace to, or should it be removed?`,
+};
+
+const openRovo = async (prompt) => {
+  try {
+    await rovo.open({ type: 'forge', agentName: 'TraceGuard Auditor', agentKey: 'traceguard-auditor', prompt });
+  } catch (e) {
+    // Rovo disabled or unsupported surface: nothing else to do
+  }
+};
 
 const card = xcss({
   padding: 'space.200',
@@ -132,8 +151,24 @@ function App() {
         ),
       },
       { key: 'std', content: <Text size="small">{g.clause}</Text> },
+      {
+        key: 'fix',
+        content: (
+          <Button appearance="subtle" onClick={() => openRovo((PROMPTS[g.type] || PROMPTS.REQ_NO_TEST)(g))}>
+            Fix with Rovo
+          </Button>
+        ),
+      },
     ],
   }));
+
+  const trend = (data.history || []).flatMap((h) => {
+    const date = new Date(h.t).toISOString().slice(5, 10);
+    return [
+      { date, value: h.coverage, series: 'Requirement coverage %' },
+      { date, value: h.riskCoverage, series: 'Risk control coverage %' },
+    ];
+  });
 
   const matrixRows = data.matrix.map((m) => ({
     key: m.key,
@@ -189,9 +224,14 @@ function App() {
           <Heading as="h1">TraceGuard</Heading>
           <Text>Live traceability for {data.projectKey}: requirements → tests → risks, checked against IEC 62304 and ISO 14971.</Text>
         </Stack>
-        <Button onClick={load} isDisabled={loading}>
-          {loading ? 'Refreshing…' : 'Refresh'}
-        </Button>
+        <Inline space="space.100">
+          <Button appearance="primary" onClick={() => openRovo(`Are we audit ready for project ${data.projectKey}? Walk me through the highest-severity gaps first.`)}>
+            Ask TraceGuard Auditor
+          </Button>
+          <Button onClick={load} isDisabled={loading}>
+            {loading ? 'Refreshing…' : 'Refresh'}
+          </Button>
+        </Inline>
       </Inline>
 
       <SectionMessage
@@ -210,6 +250,18 @@ function App() {
         <Stat label="Open gaps" value={`${s.gapCount}`} sub={`${s.bySeverity.high} high`} appearance={s.bySeverity.high ? 'removed' : 'success'} />
         <Stat label="Tests in scope" value={`${s.tests}`} />
       </Inline>
+      {trend.length > 2 ? (
+        <LineChart
+          data={trend}
+          xAccessor="date"
+          yAccessor="value"
+          colorAccessor="series"
+          title="Audit-readiness trend"
+          subtitle="Coverage over time, recorded each time this page or the agent checks the project"
+          height={260}
+          hideMenu
+        />
+      ) : null}
       <ProgressBar value={s.coverage / 100} appearance={s.auditReady ? 'success' : 'default'} ariaLabel="Requirement coverage" />
 
       <Tabs id="tg-tabs">
@@ -224,7 +276,7 @@ function App() {
         <TabPanel>
           <Box paddingBlock="space.200">
             <DynamicTable
-              head={{ cells: [{ key: 'sev', content: 'Severity' }, { key: 'issue', content: 'Item' }, { key: 'finding', content: 'Finding' }, { key: 'std', content: 'Standard' }] }}
+              head={{ cells: [{ key: 'sev', content: 'Severity' }, { key: 'issue', content: 'Item' }, { key: 'finding', content: 'Finding' }, { key: 'std', content: 'Standard' }, { key: 'fix', content: '' }] }}
               rows={gapRows}
               emptyView="No gaps. Every requirement is verified and every risk is controlled."
             />

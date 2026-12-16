@@ -113,16 +113,17 @@ export function analyse(issues, config = DEFAULT_CONFIG) {
       }
     }
     const passed = results.filter((r) => r.result === 'passed');
-    if (passed.length > 0 && req.specChangedAt) {
+    if (passed.length > 0) {
+      const flagged = req.labels.includes('needs-reverification');
       const lastPass = Math.max(...passed.map((r) => Date.parse(r.resultChangedAt || 0) || 0));
-      const changed = Date.parse(req.specChangedAt) || 0;
-      if (lastPass && changed > lastPass) {
+      const changed = Date.parse(req.specChangedAt || 0) || 0;
+      if (flagged) {
         reqGaps.push(
-          gap(
-            'STALE_EVIDENCE',
-            req,
-            `${req.key} was edited on ${stamp(changed)}, after its last passing test run on ${stamp(lastPass)}.`,
-          ),
+          gap('STALE_EVIDENCE', req, `${req.key} was edited after its tests passed; the TraceGuard live guard flagged it for re-verification.`),
+        );
+      } else if (lastPass && changed > lastPass) {
+        reqGaps.push(
+          gap('STALE_EVIDENCE', req, `${req.key} was edited on ${stamp(changed)}, after its last passing test run on ${stamp(lastPass)}.`),
         );
       }
     }
