@@ -34,3 +34,15 @@ Newest first. Anyone (or any machine) picking this up: read **Next steps** first
 - Blocked: `forge create/register` needs a Developer Space and acceptance of Forge terms and usage pricing. Asked the owner.
 
 
+
+## Update 16 Dec (handoff to Mac)
+
+Done: live guard (trigger on issue update), coverage trend chart (Forge KVS), Fix with Rovo buttons, Reset demo, rovo:mcp module. Dev v5 deployed and installed; production v2.0.0 deployed.
+
+Next:
+1. Installation link: Developer Console > traceguard > Distribution > Edit > Sharing, tick Jira + Confluence, needs support contact / privacy / terms details (owner decides).
+2. Evidence pages still land in space EO; create a Confluence space with key IPUMP to fix.
+3. Test the MCP server from an outside client; confirm Fix with Rovo prompt prefill.
+4. Test on a second clean site, then README, Devpost text, video. Deadline 22 Dec 2026 12:00 PM PT.
+
+Mac setup: git clone https://github.com/rochitl72/P1, cd P1/app, npm install, npm i -g @forge/cli, forge login (needs your Atlassian API token, paste it yourself in the terminal), then forge deploy -e development.
