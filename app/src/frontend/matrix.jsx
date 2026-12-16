@@ -56,9 +56,109 @@ const card = xcss({
   minWidth: '160px',
 });
 
-function Stat({ label, value, sub, appearance }) {
+const tone = {
+  good: xcss({ padding: 'space.200', borderRadius: 'border.radius.200', backgroundColor: 'color.background.success', minWidth: '180px' }),
+  warn: xcss({ padding: 'space.200', borderRadius: 'border.radius.200', backgroundColor: 'color.background.warning', minWidth: '180px' }),
+  bad: xcss({ padding: 'space.200', borderRadius: 'border.radius.200', backgroundColor: 'color.background.danger', minWidth: '180px' }),
+  neutral: xcss({ padding: 'space.200', borderRadius: 'border.radius.200', backgroundColor: 'color.background.neutral', minWidth: '180px' }),
+};
+
+const node = (bg) =>
+  xcss({ padding: 'space.150', borderRadius: 'border.radius.200', backgroundColor: bg, minWidth: '200px' });
+const nodeStyles = {
+  you: node('color.background.neutral'),
+  forge: node('color.background.information'),
+  data: node('color.background.neutral'),
+  ai: node('color.background.discovery'),
+  out: node('color.background.success'),
+};
+
+function Node({ kind, title, children }) {
   return (
-    <Box xcss={card}>
+    <Box xcss={nodeStyles[kind]}>
+      <Stack space="space.050">
+        <Strong>{title}</Strong>
+        {children}
+      </Stack>
+    </Box>
+  );
+}
+
+const Arrow = ({ label }) => (
+  <Inline space="space.100" alignInline="center">
+    <Text>↓ {label}</Text>
+  </Inline>
+);
+
+function HowItWorks() {
+  return (
+    <Box paddingBlock="space.200">
+      <Stack space="space.200">
+        <Heading as="h3">How TraceGuard works</Heading>
+        <Text>
+          Everything runs inside Atlassian on Forge. Your Jira data is read live, checked by plain deterministic code (no model guesses
+          about facts), and the Rovo agent only explains and acts on those results.
+        </Text>
+
+        <Inline space="space.150" shouldWrap>
+          <Node kind="you" title="1. You or your auditor">
+            <Text size="small">Opens the TraceGuard project page, asks the Rovo agent a question, or edits a requirement in Jira.</Text>
+          </Node>
+          <Node kind="ai" title="2. Rovo agent: TraceGuard Auditor">
+            <Text size="small">Chat in Jira and Confluence. Calls the 6 actions below for facts, cites IEC 62304 / ISO 14971, and asks you before any write.</Text>
+          </Node>
+          <Node kind="ai" title="2b. MCP server (rovo:mcp)">
+            <Text size="small">The same actions are exposed as MCP tools, so other approved AI clients can ask for the audit status too.</Text>
+          </Node>
+        </Inline>
+        <Arrow label="actions and UI resolvers call" />
+
+        <Node kind="forge" title="3. Forge app (Atlassian-hosted, runs as the user)">
+          <Text size="small">
+            Gap engine in plain JavaScript: 7 gap types (no test, failed test, test not run, stale evidence, unmitigated risk, unverified
+            control, orphan test), each with its standard clause. Live guard: an issue-updated event flags a requirement edited after its
+            test passed. Forge key-value storage keeps the coverage history for the trend chart.
+          </Text>
+        </Node>
+        <Arrow label="REST with the user's own permissions" />
+
+        <Inline space="space.150" shouldWrap>
+          <Node kind="data" title="Jira: source of truth">
+            <Text size="small">Issues labelled requirement / test / risk, issue links, changelog (to detect edits after a pass), test result labels.</Text>
+          </Node>
+          <Node kind="data" title="Confluence: audit evidence">
+            <Text size="small">A dated evidence page with verdict, gaps, traceability matrix, risk table and sign-off, ready for the design history file.</Text>
+          </Node>
+        </Inline>
+        <Arrow label="results shown as" />
+
+        <Inline space="space.150" shouldWrap>
+          <Node kind="out" title="Project page">
+            <Text size="small">Verdict, coverage, trend chart, gaps with Fix with Rovo buttons.</Text>
+          </Node>
+          <Node kind="out" title="Issue panel">
+            <Text size="small">Gaps and test state on each requirement, test or risk.</Text>
+          </Node>
+          <Node kind="out" title="Evidence page">
+            <Text size="small">Point-in-time proof an auditor can read without Jira.</Text>
+          </Node>
+        </Inline>
+
+        <SectionMessage appearance="information" title="Trust and cost">
+          <Text>
+            Facts come from code, not from a language model. Writes (create a test, link a risk control, record a result, publish evidence)
+            always show Rovo's confirm card first. No external servers, no stored credentials, and no Forge LLM or storage services beyond
+            the free key-value store, so running it costs $0 for a demo.
+          </Text>
+        </SectionMessage>
+      </Stack>
+    </Box>
+  );
+}
+
+function Stat({ label, value, sub, kind }) {
+  return (
+    <Box xcss={tone[kind || 'neutral']}>
       <Stack space="space.050">
         <Text size="small">{label}</Text>
         <Heading as="h2">{value}</Heading>
@@ -240,28 +340,16 @@ function App() {
       >
         <Text>
           {s.verifiedRequirements} of {s.requirements} requirements fully verified, {s.controlledRisks} of {s.risks} risks have a verified
-          control. Ask the TraceGuard Auditor agent in Rovo to explain and fix the gaps.
+          control. Use Fix with Rovo on any gap, or ask the TraceGuard Auditor agent to walk you through them.
         </Text>
       </SectionMessage>
 
       <Inline space="space.200" shouldWrap>
-        <Stat label="Requirement coverage" value={`${s.coverage}%`} sub={`${s.verifiedRequirements}/${s.requirements} verified`} appearance={s.coverage >= 90 ? 'success' : 'moved'} />
-        <Stat label="Risk control coverage" value={`${s.riskCoverage}%`} sub={`${s.controlledRisks}/${s.risks} controlled`} appearance={s.riskCoverage >= 90 ? 'success' : 'moved'} />
-        <Stat label="Open gaps" value={`${s.gapCount}`} sub={`${s.bySeverity.high} high`} appearance={s.bySeverity.high ? 'removed' : 'success'} />
-        <Stat label="Tests in scope" value={`${s.tests}`} />
+        <Stat label="Requirement coverage" value={`${s.coverage}%`} sub={`${s.verifiedRequirements}/${s.requirements} verified`} kind={s.coverage >= 90 ? 'good' : 'warn'} />
+        <Stat label="Risk control coverage" value={`${s.riskCoverage}%`} sub={`${s.controlledRisks}/${s.risks} controlled`} kind={s.riskCoverage >= 90 ? 'good' : 'warn'} />
+        <Stat label="Open gaps" value={`${s.gapCount}`} sub={`${s.bySeverity.high} high, ${s.bySeverity.medium || 0} medium, ${s.bySeverity.low || 0} low`} kind={s.bySeverity.high ? 'bad' : 'good'} />
+        <Stat label="Tests in scope" value={`${s.tests}`} sub="traced to requirements" kind="neutral" />
       </Inline>
-      {trend.length > 2 ? (
-        <LineChart
-          data={trend}
-          xAccessor="date"
-          yAccessor="value"
-          colorAccessor="series"
-          title="Audit-readiness trend"
-          subtitle="Coverage over time, recorded each time this page or the agent checks the project"
-          height={260}
-          hideMenu
-        />
-      ) : null}
       <ProgressBar value={s.coverage / 100} appearance={s.auditReady ? 'success' : 'default'} ariaLabel="Requirement coverage" />
 
       <Tabs id="tg-tabs">
@@ -271,7 +359,9 @@ function App() {
           </Tab>
           <Tab>Traceability matrix</Tab>
           <Tab>Risk controls</Tab>
+          <Tab>Trend</Tab>
           <Tab>Evidence pack</Tab>
+          <Tab>How it works</Tab>
         </TabList>
         <TabPanel>
           <Box paddingBlock="space.200">
@@ -297,6 +387,24 @@ function App() {
               head={{ cells: [{ key: 'k', content: 'Risk' }, { key: 's', content: 'Hazardous situation' }, { key: 'sev', content: 'Severity' }, { key: 'c', content: 'Controls' }, { key: 'st', content: 'State' }] }}
               rows={riskRows}
             />
+          </Box>
+        </TabPanel>
+        <TabPanel>
+          <Box paddingBlock="space.200">
+            {trend.length > 2 ? (
+        <LineChart
+          data={trend}
+          xAccessor="date"
+          yAccessor="value"
+          colorAccessor="series"
+          title="Audit-readiness trend"
+          subtitle="Coverage over time, recorded each time this page or the agent checks the project"
+          height={260}
+          hideMenu
+        />
+            ) : (
+              <Text>The trend chart appears after a few checks of this project.</Text>
+            )}
           </Box>
         </TabPanel>
         <TabPanel>
@@ -327,6 +435,9 @@ function App() {
               ) : null}
             </Stack>
           </Box>
+        </TabPanel>
+        <TabPanel>
+          <HowItWorks />
         </TabPanel>
       </Tabs>
     </Stack>
