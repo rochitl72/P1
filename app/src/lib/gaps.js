@@ -56,6 +56,8 @@ export const GAP_TYPES = {
   },
 };
 
+const stamp = (ms) => new Date(ms).toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
+
 const SEVERITY_ORDER = { high: 0, medium: 1, low: 2 };
 
 export function testResult(test, config = DEFAULT_CONFIG) {
@@ -119,7 +121,7 @@ export function analyse(issues, config = DEFAULT_CONFIG) {
           gap(
             'STALE_EVIDENCE',
             req,
-            `${req.key} was edited on ${new Date(changed).toISOString().slice(0, 10)}, after its last passing test run on ${new Date(lastPass).toISOString().slice(0, 10)}.`,
+            `${req.key} was edited on ${stamp(changed)}, after its last passing test run on ${stamp(lastPass)}.`,
           ),
         );
       }
