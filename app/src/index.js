@@ -172,7 +172,7 @@ export async function publishEvidencePage(payload) {
   const [report, base, space] = await Promise.all([
     runAnalysis(projectKey),
     siteUrl(),
-    findSpace((payload?.spaceKey || '').toString().trim() || undefined),
+    findSpace((payload?.spaceKey || '').toString().trim() || undefined, projectKey),
   ]);
   const stamp = new Date().toISOString().replace('T', ' ').slice(0, 16);
   const title = `TraceGuard evidence: ${projectKey}${release ? ' ' + release : ''} (${stamp} UTC)`;

@@ -137,7 +137,7 @@ modules:
           title: Confluence space key
           type: string
           required: false
-          description: Space to publish in. Leave empty to use the first space.
+          description: Space to publish in. Leave empty to use a space named after the project.
         release:
           title: Release
           type: string
@@ -205,6 +205,7 @@ permissions:
     - read:space:confluence
     - read:page:confluence
     - write:page:confluence
+    - write:space:confluence
 
 app:
   runtime:

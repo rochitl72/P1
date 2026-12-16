@@ -4,16 +4,18 @@ Newest first. Anyone (or any machine) picking this up: read **Next steps** first
 
 ## Next steps
 
-1. In Jira: Settings, Apps, TraceGuard setup, Load demo data (project IPUMP). Needs a signed-in browser.
-2. Open Rovo chat, pick TraceGuard Auditor, ask "Are we audit ready for project IPUMP?". Fix whatever breaks.
-3. Deploy to production and create the installation link (day 6).
+1. Day 4 polish: matrix page screenshots, empty states, settings for custom labels, readable agent answers.
+2. Evidence pages currently land in the first Confluence space (Employee Onboarding on the dev site). Create a Confluence space with key IPUMP and TraceGuard will use it automatically (auto-create did not work on this site).
+3. Stretch: `rovo:mcp` module, Teamwork Graph owner lookup.
+4. Deploy to production (`forge deploy -e production`, then `forge install --upgrade`), create the installation link, test on a second clean site.
+5. README, Devpost text, video.
 
-## Done on 15 Dec
+## Done on 15-16 Dec
 
-- Developer Space "TraceGuard" created (id a26f59f1-a1e6-4b6a-9125-32fa501ab746), Forge terms accepted with the owner's OK.
-- App registered (id in manifest.yml), deployed to development, installed in Jira and Confluence on one-atlas-hmfl.
-- Run Forge only from PowerShell on Windows. Running it from Git Bash deleted the saved Forge login once.
-
+- Developer Space "TraceGuard" (id a26f59f1-a1e6-4b6a-9125-32fa501ab746), app registered, deployed (v4.0.0 on development), installed in Jira and Confluence on one-atlas-hmfl.
+- Demo loaded from Jira settings, Apps, TraceGuard setup: project IPUMP, 52 issues. TraceGuard page shows 73% coverage and exactly the 11 planned gaps.
+- Rovo agent tested end to end in Jira: "Are we audit ready?" gives a correct, grouped answer; "propose a test for IPUMP-19" asks, then creates IPUMP-53 after confirmation; "publish evidence page" writes a Confluence page. Rovo also shows its own Confirm card before each write action.
+- Run Forge only from PowerShell on Windows (Git Bash deleted the saved login once). Changing scopes needs `forge deploy --approve MAJOR_VERSION_RULE` then `forge install --upgrade` for jira and confluence.
 ## Setup notes
 
 - Dev site: `one-atlas-hmfl.atlassian.net` (Jira, Confluence, Rovo), free dev licence to 2027-03-15.
@@ -30,4 +32,5 @@ Newest first. Anyone (or any machine) picking this up: read **Next steps** first
 - Demo dataset InsulinPump v2 (22 requirements, 20 tests, 10 risks) with 11 planned gaps; unit tests confirm the engine finds exactly those (`npm test`, 4 passing).
 - Checked licences: AndroidAPS is AGPL-3.0, oref0 is MIT. We only reuse public safety concepts, no code.
 - Blocked: `forge create/register` needs a Developer Space and acceptance of Forge terms and usage pricing. Asked the owner.
+
 
