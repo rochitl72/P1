@@ -231,18 +231,35 @@ resolver.define('resetDemo', async ({ payload }) => {
     throw new Error(`${projectKey} is not a TraceGuard demo project, so I will not delete anything from it.`);
   }
   let deleted = 0;
+  try {
+    await deleteDemoIssues(projectKey, () => deleted++);
+  } catch (e) {
+    if (e.status !== 403) throw e;
+    // The permission scheme does not let this user delete issues. Admins can still
+    // delete the whole demo project; Load demo data then recreates it from scratch.
+    await jira(route`/rest/api/3/project/${projectKey}?enableUndo=${'false'}`, { method: 'DELETE' });
+    await clearHistory(projectKey);
+    return {
+      deleted,
+      projectDeleted: true,
+      message: `Removed the demo project ${projectKey}. Click Load demo data to rebuild it.`,
+    };
+  }
+  await clearHistory(projectKey);
+  return { deleted, message: `Deleted ${deleted} demo issues.` };
+});
+
+async function deleteDemoIssues(projectKey, onDelete) {
   for (let round = 0; round < 4; round++) {
     const jql = `project = "${projectKey}" ORDER BY key ASC`;
     const d = await jira(route`/rest/api/3/search/jql?jql=${jql}&fields=${'summary'}&maxResults=${100}`);
     const keys = (d.issues || []).map((i) => i.key);
     if (!keys.length) break;
     for (let i = 0; i < keys.length; i += 10) {
-      await Promise.all(keys.slice(i, i + 10).map((k) => jira(route`/rest/api/3/issue/${k}?deleteSubtasks=true`, { method: 'DELETE' }).then(() => deleted++)));
+      await Promise.all(keys.slice(i, i + 10).map((k) => jira(route`/rest/api/3/issue/${k}?deleteSubtasks=true`, { method: 'DELETE' }).then(onDelete)));
     }
   }
-  await clearHistory(projectKey);
-  return { deleted, message: `Deleted ${deleted} demo issues.` };
-});
+}
 
 resolver.define('seedStep', async ({ payload }) => {
   const projectKey = (payload?.projectKey || PROJECT.key).toUpperCase();
