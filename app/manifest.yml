@@ -147,10 +147,10 @@ modules:
       name: Publish evidence page
       function: publishEvidencePage
       actionVerb: CREATE
-      description: Writes the audit evidence pack (provenance and input hash, verdict,
-        gaps, traceability matrix, risk controls, change decisions, verification
-        records, sign-off table) to the release's Confluence page, adding a new
-        page version if it exists. Only call after the user confirms.
+      description: Writes the audit evidence pack (provenance, input hash, verdict,
+        gaps, matrix, risks, decisions, verification records, sign-off) to the
+        release's Confluence page, as a new version if it exists. Call only after
+        the user confirms.
       inputs:
         projectKey:
           title: Project key
@@ -173,11 +173,9 @@ modules:
       name: Get change impact
       function: getChangeImpact
       actionVerb: GET
-      description: Reviews the latest edit to a requirement's summary, description or
-        acceptance criteria. Returns before and after text, TraceGuard's guardrail
-        verdict (allowedDecisions), the linked tests with their steps and results,
-        affected risks, current gaps and the changeId to use when recording a
-        decision.
+      description: Reviews the latest edit to a requirement. Returns before and after
+        text, the guardrail verdict (allowedDecisions), linked tests with steps and
+        results, affected risks, gaps and the changeId for record-impact-decision.
       inputs:
         issueKey:
           title: Requirement key
@@ -189,11 +187,9 @@ modules:
       name: Record change-impact decision
       function: recordImpactDecision
       actionVerb: CREATE
-      description: Records whether a requirement edit is editorial (no re-verification)
-        or substantive (tests must be re-run), with the confirming person's name.
-        TraceGuard refuses "editorial" when its guardrail says the edit changed
-        numbers, units, limits, obligations, negations or conditions. Only call
-        after the user confirms the decision and rationale.
+      description: Records a requirement edit as editorial (no re-verification) or
+        substantive (re-run tests), naming the confirming user. Refuses editorial when
+        the guardrail forbids it. Call only after the user confirms.
       inputs:
         requirementKey:
           title: Requirement key
