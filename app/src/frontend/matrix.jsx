@@ -458,7 +458,7 @@ function App() {
                 again adds a page version, so page history is the audit trail.
               </Text>
               <Label labelFor="release">Release (optional)</Label>
-              <Textfield id="release" placeholder="e.g. 2.1" value={release} onChange={(e) => setRelease(e.target.value)} />
+              <Textfield id="release" placeholder="e.g. 2.1" defaultValue="" onChange={(e) => setRelease(e.target.value)} />
               <Inline>
                 <Button appearance="primary" onClick={publish} isDisabled={publishing}>
                   {publishing ? 'Publishing…' : 'Publish evidence page'}
