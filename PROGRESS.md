@@ -33,8 +33,8 @@ Working from the final-push brief. Branch is `claude/project-thread-wy3shi` (the
 
 ### Not done yet / cut
 - 1.1a clean-site install: skipped for now by the owner's decision (second account), maybe Tuesday.
-- 2.4 external MCP client connection: needs an org admin to enable the tools in Atlassian Administration, then a client on the owner's machine.
-- 2.5 workflow validator, 2.6 scheduled snapshot, 2.7 automation digest: optional, not started.
+- 2.4 external MCP client connection: tools enabled on 20 Dec for both dev installs (Jira and Confluence) in Atlassian Administration > Connected apps > traceguard > Expose tools to MCP-compatible apps. Outside-client call not yet verified (endpoint https://mcp.atlassian.com/forge/59268ec0-8419-4543-bf89-4680948d9367).
+- 2.5 workflow validator, 2.7 automation digest: optional, not started. 2.6 scheduled snapshot: done.
 
 ## Next steps
 
