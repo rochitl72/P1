@@ -14,7 +14,7 @@ import {
   jira,
 } from './lib/jira';
 import { findSpace, createPage, evidenceHtml } from './lib/confluence';
-import { seedProject, seedIssues, seedLinks, seedStale } from './lib/seed';
+import { seedProject, seedIssues, seedLinks, seedStale, clearSeedRefs } from './lib/seed';
 import { PROJECT } from './lib/seedData';
 import { getHistory, recordSnapshot, seedDemoHistory, clearHistory } from './lib/history';
 import { route } from '@forge/api';
@@ -239,6 +239,7 @@ resolver.define('resetDemo', async ({ payload }) => {
     // delete the whole demo project; Load demo data then recreates it from scratch.
     await jira(route`/rest/api/3/project/${projectKey}?enableUndo=${'false'}`, { method: 'DELETE' });
     await clearHistory(projectKey);
+    await clearSeedRefs(projectKey);
     return {
       deleted,
       projectDeleted: true,
@@ -246,6 +247,7 @@ resolver.define('resetDemo', async ({ payload }) => {
     };
   }
   await clearHistory(projectKey);
+  await clearSeedRefs(projectKey);
   return { deleted, message: `Deleted ${deleted} demo issues.` };
 });
 
