@@ -1,8 +1,24 @@
 import { route } from '@forge/api';
+import { kvs } from '@forge/kvs';
 import { jira, getIssueTypes, pickIssueType, adfText } from './jira';
 import { PROJECT, REQUIREMENTS, TESTS, RISKS, STALE_EDITS } from './seedData';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// Keys of demo issues we created, so later steps do not depend on Jira search having indexed them yet.
+const refsKey = (projectKey) => `seed-refs:${projectKey}`;
+async function knownRefs(projectKey) {
+  try {
+    return (await kvs.get(refsKey(projectKey))) || {};
+  } catch {
+    return {};
+  }
+}
+export async function clearSeedRefs(projectKey) {
+  await kvs.delete(refsKey(projectKey));
+}
+// Issues created per call: a bulk create on a brand-new project can be slow, and Forge stops a call at 25 s.
+const ISSUE_BATCH = 15;
 
 /**
  * The seeder runs in small steps so each call stays well inside Forge's
@@ -54,7 +70,7 @@ async function existingByRef(projectKey) {
 }
 
 export async function seedIssues({ projectKey = PROJECT.key } = {}) {
-  const already = await existingByRef(projectKey);
+  const already = { ...(await existingByRef(projectKey)), ...(await knownRefs(projectKey)) };
   const { issueTypes } = await getIssueTypes(projectKey);
   const storyId = pickIssueType(issueTypes, ['Story', 'Requirement', 'Task']);
   const taskId = pickIssueType(issueTypes, ['Task', 'Test']);
@@ -91,9 +107,9 @@ export async function seedIssues({ projectKey = PROJECT.key } = {}) {
     })),
   ].filter((s) => !already[s.ref]);
 
+  const batch = specs.slice(0, ISSUE_BATCH);
   let created = 0;
-  for (let i = 0; i < specs.length; i += 50) {
-    const batch = specs.slice(i, i + 50);
+  if (batch.length) {
     const res = await jira(route`/rest/api/3/issue/bulk`, {
       method: 'POST',
       body: {
@@ -108,12 +124,24 @@ export async function seedIssues({ projectKey = PROJECT.key } = {}) {
         })),
       },
     });
-    created += (res.issues || []).length;
+    const made = res.issues || [];
+    created = made.length;
+    // Bulk create returns issues in request order.
+    const refs = { ...already };
+    made.forEach((iss, i) => {
+      if (batch[i]) refs[batch[i].ref] = iss.key;
+    });
+    await kvs.set(refsKey(projectKey), refs);
     if (res.errors?.length) {
       throw new Error(`Some issues failed to create: ${JSON.stringify(res.errors[0])}`);
     }
   }
-  return { created, skipped: Object.keys(already).length, message: `Created ${created} issues.` };
+  const remaining = specs.length - created;
+  return {
+    created,
+    more: remaining > 0 && created > 0,
+    message: remaining > 0 ? `Created ${created} issues, ${remaining} to go.` : `Created ${created} issues. All demo items are in place.`,
+  };
 }
 
 /** Jira search is eventually consistent: wait until every demo item is visible. */
@@ -121,7 +149,7 @@ async function allDemoKeys(projectKey) {
   const wanted = REQUIREMENTS.length + TESTS.length + RISKS.length;
   let keys = {};
   for (let attempt = 0; attempt < 8; attempt++) {
-    keys = await existingByRef(projectKey);
+    keys = { ...(await existingByRef(projectKey)), ...(await knownRefs(projectKey)) };
     if (Object.keys(keys).length >= wanted) break;
     await sleep(2000);
   }

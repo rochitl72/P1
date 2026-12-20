@@ -39,7 +39,12 @@ function App() {
     try {
       for (const [step, label] of STEPS) {
         setLog((l) => [...l, `${label}…`]);
-        const r = await invoke('seedStep', { step, projectKey });
+        let r = await invoke('seedStep', { step, projectKey });
+        // The issues step creates a batch per call; keep calling until it is done.
+        for (let i = 0; r?.more && i < 10; i++) {
+          setLog((l) => [...l.slice(0, -1), `${label}: ${r.message}`]);
+          r = await invoke('seedStep', { step, projectKey });
+        }
         setLog((l) => [...l.slice(0, -1), `✓ ${label}: ${r.message || 'done'}`]);
       }
       setLog((l) => [...l, `Done. Open the ${projectKey} project and choose TraceGuard in the sidebar, or ask the TraceGuard Auditor agent in Rovo.`]);
