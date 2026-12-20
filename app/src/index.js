@@ -158,6 +158,11 @@ export async function recordTestResult(payload) {
   if (roleOf(t.fields.labels || []) !== 'test') return { error: 'NOT_A_TEST', message: `${key} is not labelled "test".` };
   const add = result === 'pass' ? 'result-pass' : 'result-fail';
   const remove = result === 'pass' ? 'result-fail' : 'result-pass';
+  // A re-run with the same result must still count as fresh evidence. Jira writes no changelog entry
+  // when a label is already there, so take it off first; the gap engine dates results from the changelog.
+  if ((t.fields.labels || []).includes(add)) {
+    await jira(route`/rest/api/3/issue/${key}`, { method: 'PUT', body: { update: { labels: [{ remove: add }] } } });
+  }
   await jira(route`/rest/api/3/issue/${key}`, {
     method: 'PUT',
     body: { update: { labels: [{ remove }, { add }] } },
