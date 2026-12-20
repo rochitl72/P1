@@ -50,7 +50,6 @@ function App() {
 
   return (
     <Stack space="space.200">
-      <Heading as="h1">TraceGuard setup</Heading>
       <Text>
         TraceGuard reads Jira issues labelled <Strong>requirement</Strong>, <Strong>test</Strong> and <Strong>risk</Strong>, and the links
         between them. Tests record their result with the labels <Strong>result-pass</Strong> or <Strong>result-fail</Strong> (or a Done
