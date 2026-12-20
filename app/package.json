@@ -1,6 +1,6 @@
 {
   "name": "traceguard",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "description": "TraceGuard: audit-ready traceability Rovo agent for regulated teams (Atlassian Forge)",
   "license": "MIT",

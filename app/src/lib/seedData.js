@@ -32,7 +32,7 @@ export const REQUIREMENTS = [
   ['R-10', 'Bolus entry shall require a confirmation step showing units and IOB', 'safety'],
   ['R-11', 'Carb ratio and insulin sensitivity shall be validated within plausible ranges on entry', 'safety'],
   ['R-12', 'Glucose target range shall be constrained to 72-180 mg/dL', ''],
-  ['R-13', 'App shall show active insulin (IOB) and carbs (COB) on the home screen', ''],
+  ['R-13', 'App shall show active insulin (IOB) and carbs (COB) on the home sreen', ''],
   ['R-14', 'Duplicate bolus commands within 3 minutes shall be blocked', 'safety'],
   ['R-15', 'Units shall be displayed consistently in mg/dL or mmol/L per user setting', ''],
   ['R-16', 'App shall refuse to enter closed loop until objectives (onboarding) are completed', 'safety'],
@@ -81,6 +81,24 @@ export const RISKS = [
   ['K-09', 'Phone OS kills the app in background and the loop silently stops', 'serious', []],
   ['K-10', 'Inexperienced user enables closed loop without training', 'serious', ['R-16']],
 ];
+
+/**
+ * Requirement descriptions (what the change-impact review compares against test steps).
+ * The R-13 summary typo ("sreen") is deliberate: fixing it is the editorial-change demo.
+ */
+export const REQ_DESCRIPTIONS = {
+  'R-01': 'Max Bolus default for the Adult profile is 10 U. The bolus calculator shall cap any recommendation at Max Bolus and show a warning when it does.',
+  'R-05': 'Temporary basal rate shall not exceed 4x the current scheduled basal rate.',
+  'R-13': 'The home screen shall show active insulin (IOB) and carbs on board (COB) as computed by the calculation engine.',
+};
+
+/** Test steps for tests whose boundaries the change-impact review should reason about. */
+export const TEST_STEPS = {
+  'T-01': '1. Profile Adult, Max Bolus 10 U. 2. Request 9.9 U → recommended 9.9 U. 3. Request 10.0 U → 10.0 U. 4. Request 10.1 U → capped at 10.0 U, warning shown.',
+  'T-05': '1. Scheduled basal 0.40 U/h. 2. Request temp basal 1.70 U/h → capped at 1.60 U/h.',
+  'T-07': 'Last run: FAILED. Loop kept using the 13-minute-old reading for one cycle.',
+  'T-13': 'Compare home screen IOB/COB with calculation engine output for 5 scenarios.',
+};
 
 /** Requirements edited after their tests pass, to produce stale evidence. */
 export const STALE_EDITS = [
