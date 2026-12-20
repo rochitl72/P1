@@ -96,3 +96,6 @@ export const EXPECTED = {
   RISK_CONTROL_UNVERIFIED: 2,
   ORPHAN_TEST: 1,
 };
+
+/** Gaps by severity: T-15 (not run, no pass) and R-05 (stale, safety-critical) are high. */
+export const EXPECTED_SEVERITY = { high: 10, medium: 0, low: 1 };
