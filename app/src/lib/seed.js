@@ -114,8 +114,20 @@ export async function seedIssues({ projectKey = PROJECT.key } = {}) {
   return { created, skipped: Object.keys(already).length, message: `Created ${created} issues.` };
 }
 
+/** Jira search is eventually consistent: wait until every demo item is visible. */
+async function allDemoKeys(projectKey) {
+  const wanted = REQUIREMENTS.length + TESTS.length + RISKS.length;
+  let keys = {};
+  for (let attempt = 0; attempt < 8; attempt++) {
+    keys = await existingByRef(projectKey);
+    if (Object.keys(keys).length >= wanted) break;
+    await sleep(2000);
+  }
+  return keys;
+}
+
 export async function seedLinks({ projectKey = PROJECT.key } = {}) {
-  const keys = await existingByRef(projectKey);
+  const keys = await allDemoKeys(projectKey);
   const pairs = [];
   for (const [ref, , reqs] of TESTS) for (const r of reqs) pairs.push([keys[ref], keys[r]]);
   for (const [ref, , , reqs] of RISKS) for (const r of reqs) pairs.push([keys[ref], keys[r]]);
@@ -136,7 +148,7 @@ export async function seedLinks({ projectKey = PROJECT.key } = {}) {
 
 export async function seedStale({ projectKey = PROJECT.key } = {}) {
   await sleep(1500);
-  const keys = await existingByRef(projectKey);
+  const keys = await allDemoKeys(projectKey);
   for (const [ref, newSummary] of STALE_EDITS) {
     if (!keys[ref]) continue;
     await jira(route`/rest/api/3/issue/${keys[ref]}`, {
