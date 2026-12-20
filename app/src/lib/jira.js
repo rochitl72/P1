@@ -38,50 +38,8 @@ export async function jira(path, { method = 'GET', body, asApp = false } = {}) {
   return data;
 }
 
-const SPEC_FIELDS = new Set(['summary', 'description', 'Acceptance Criteria', 'acceptance criteria']);
-const RESULT_FIELDS = new Set(['status', 'labels', 'resolution']);
-
-function lastChange(changelog, fieldSet) {
-  let latest = null;
-  for (const h of changelog?.histories || []) {
-    if ((h.items || []).some((it) => fieldSet.has(it.field))) {
-      if (!latest || Date.parse(h.created) > Date.parse(latest)) latest = h.created;
-    }
-  }
-  return latest;
-}
-
-export function roleOf(labels, config = DEFAULT_CONFIG) {
-  if (labels.includes(config.requirementLabel)) return 'requirement';
-  if (labels.includes(config.testLabel)) return 'test';
-  if (labels.includes(config.riskLabel)) return 'risk';
-  return null;
-}
-
-export function normaliseIssue(raw, config = DEFAULT_CONFIG) {
-  const f = raw.fields || {};
-  const labels = f.labels || [];
-  const links = (f.issuelinks || [])
-    .map((l) => (l.outwardIssue || l.inwardIssue)?.key)
-    .filter(Boolean);
-  const sev = labels.find((l) => l.startsWith('severity-'));
-  return {
-    key: raw.key,
-    id: raw.id,
-    summary: f.summary || '',
-    role: roleOf(labels, config),
-    status: f.status?.name || '',
-    statusCategory: f.status?.statusCategory?.key || '',
-    labels,
-    links,
-    created: f.created,
-    updated: f.updated,
-    safety: labels.includes('safety-critical'),
-    severity: sev ? sev.replace('severity-', '') : null,
-    specChangedAt: lastChange(raw.changelog, SPEC_FIELDS) || f.created,
-    resultChangedAt: lastChange(raw.changelog, RESULT_FIELDS) || f.updated,
-  };
-}
+export { roleOf, normaliseIssue, lastChange } from './normalise';
+import { normaliseIssue } from './normalise';
 
 /** Fetch every requirement/test/risk issue in a project (handles paging). */
 export async function fetchTraceIssues(projectKey, config = DEFAULT_CONFIG) {
