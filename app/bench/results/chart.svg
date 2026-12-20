@@ -14,8 +14,8 @@
 <text x="52" y="127.19999999999999" font-size="11" fill="#666666" text-anchor="end">80%</text>
 <line x1="60" x2="696" y1="78" y2="78" stroke="#e6e6e6" stroke-width="1"/>
 <text x="52" y="82" font-size="11" fill="#666666" text-anchor="end">100%</text>
-<path d="M113,304 V181.44 Q113,177.44 117,177.44 H215 Q219,177.44 219,181.44 V304 Z" fill="#257de0"><title>TraceGuard: 56.0%</title></path>
-<text x="166" y="169.44" font-size="15" font-weight="600" fill="#191919" text-anchor="middle">56.0%</text>
+<path d="M113,304 V198.39 Q113,194.39 117,194.39 H215 Q219,194.39 219,198.39 V304 Z" fill="#257de0"><title>TraceGuard: 48.5%</title></path>
+<text x="166" y="186.39" font-size="15" font-weight="600" fill="#191919" text-anchor="middle">48.5%</text>
 <text x="166" y="324" font-size="13" fill="#191919" text-anchor="middle">TraceGuard</text>
 <path d="M325,304 V97.82 Q325,93.82 329,93.82 H427 Q431,93.82 431,97.82 V304 Z" fill="#8c8c8c"><title>Naive link coverage: 93.0%</title></path>
 <text x="378" y="85.82" font-size="15" font-weight="600" fill="#191919" text-anchor="middle">93.0%</text>
