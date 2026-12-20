@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420" width="720" height="420" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" role="img" aria-label="High-severity findings per audit (mean)">
+<rect width="720" height="420" fill="#ffffff"/>
+<text x="60" y="32" font-size="18" font-weight="600" fill="#191919">High-severity findings per audit (mean)</text>
+<text x="60" y="54" font-size="13" fill="#666666">TraceBench, 100 requirements, 200 seeds (lower is better)</text>
+<line x1="60" x2="696" y1="304" y2="304" stroke="#999999" stroke-width="1"/>
+<text x="52" y="308" font-size="11" fill="#666666" text-anchor="end">0</text>
+<line x1="60" x2="696" y1="258.8" y2="258.8" stroke="#e6e6e6" stroke-width="1"/>
+<text x="52" y="262.8" font-size="11" fill="#666666" text-anchor="end">3</text>
+<line x1="60" x2="696" y1="213.6" y2="213.6" stroke="#e6e6e6" stroke-width="1"/>
+<text x="52" y="217.6" font-size="11" fill="#666666" text-anchor="end">6</text>
+<line x1="60" x2="696" y1="168.4" y2="168.4" stroke="#e6e6e6" stroke-width="1"/>
+<text x="52" y="172.4" font-size="11" fill="#666666" text-anchor="end">9</text>
+<line x1="60" x2="696" y1="123.19999999999999" y2="123.19999999999999" stroke="#e6e6e6" stroke-width="1"/>
+<text x="52" y="127.19999999999999" font-size="11" fill="#666666" text-anchor="end">12</text>
+<line x1="60" x2="696" y1="78" y2="78" stroke="#e6e6e6" stroke-width="1"/>
+<text x="52" y="82" font-size="11" fill="#666666" text-anchor="end">15</text>
+<path d="M113,304 V254.06133333333332 Q113,250.06133333333332 117,250.06133333333332 H215 Q219,250.06133333333332 219,254.06133333333332 V304 Z" fill="#257de0"><title>TraceGuard: 3.6</title></path>
+<text x="166" y="242.06133333333332" font-size="15" font-weight="600" fill="#191919" text-anchor="middle">3.6</text>
+<text x="166" y="324" font-size="13" fill="#191919" text-anchor="middle">TraceGuard</text>
+<path d="M325,304 V139.10266666666666 Q325,135.10266666666666 329,135.10266666666666 H427 Q431,135.10266666666666 431,139.10266666666666 V304 Z" fill="#8c8c8c"><title>Naive link coverage: 11.2</title></path>
+<text x="378" y="127.10266666666666" font-size="15" font-weight="600" fill="#191919" text-anchor="middle">11.2</text>
+<text x="378" y="324" font-size="13" fill="#191919" text-anchor="middle">Naive link</text>
+<text x="378" y="340" font-size="13" fill="#191919" text-anchor="middle">coverage</text>
+<path d="M537,304 V169.53733333333335 Q537,165.53733333333335 541,165.53733333333335 H639 Q643,165.53733333333335 643,169.53733333333335 V304 Z" fill="#8c8c8c"><title>Week-old perfect matrix: 9.2</title></path>
+<text x="590" y="157.53733333333335" font-size="15" font-weight="600" fill="#191919" text-anchor="middle">9.2</text>
+<text x="590" y="324" font-size="13" fill="#191919" text-anchor="middle">Week-old perfect</text>
+<text x="590" y="340" font-size="13" fill="#191919" text-anchor="middle">matrix</text>
+<text x="60" y="370" font-size="11" fill="#666666">200 seeded 30-day simulations of a 100-requirement project. Each team fixes everything its tool shows</text>
+<text x="60" y="384" font-size="11" fill="#666666">on day 29; an independent oracle audits the true state at the end of day 30. Simulated data, author-set rates.</text>
+<text x="60" y="398" font-size="11" fill="#666666">Reproduce: cd app &amp;&amp; npm run bench</text>
+</svg>
