@@ -321,7 +321,6 @@ function App() {
     <Stack space="space.300">
       <Inline spread="space-between" alignBlock="center">
         <Stack space="space.050">
-          <Heading as="h1">TraceGuard</Heading>
           <Text>Live traceability for {data.projectKey}: requirements → tests → risks, checked against IEC 62304 and ISO 14971.</Text>
         </Stack>
         <Inline space="space.100">
