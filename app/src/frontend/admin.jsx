@@ -11,7 +11,8 @@ const STEPS = [
 ];
 
 function App() {
-  const [projectKey, setProjectKey] = useState('IPUMP');
+  const [rawKey, setRawKey] = useState('IPUMP');
+  const projectKey = rawKey.trim().toUpperCase();
   const [log, setLog] = useState([]);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState(null);
@@ -62,7 +63,7 @@ function App() {
         reused.
       </Text>
       <Label labelFor="pk">Project key</Label>
-      <Textfield id="pk" value={projectKey} onChange={(e) => setProjectKey(e.target.value.toUpperCase())} />
+      <Textfield id="pk" defaultValue="IPUMP" onChange={(e) => setRawKey(e.target.value)} />
       <Inline space="space.100" alignBlock="center">
         <Button appearance="primary" onClick={run} isDisabled={running || !projectKey}>
           {running ? 'Loading demo…' : 'Load demo data'}
