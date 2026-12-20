@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import ForgeReconciler, { Stack, Inline, Heading, Text, Strong, Button, Textfield, Label, SectionMessage, Spinner } from '@forge/react';
 import { invoke } from '@forge/bridge';
 
@@ -7,7 +7,8 @@ const STEPS = [
   ['issues', 'Create 22 requirements, 20 tests and 10 risks'],
   ['links', 'Link tests and risk controls to requirements'],
   ['stale', 'Edit one requirement after its test passed'],
-  ['history', 'Add sample coverage history for the trend chart'],
+  ['space', 'Create the Confluence evidence space'],
+  ['history', 'Add 7 days of sample coverage history for the trend chart (labelled as sample)'],
 ];
 
 function App() {
@@ -17,6 +18,44 @@ function App() {
   const [running, setRunning] = useState(false);
   const [error, setError] = useState(null);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [spaceKey, setSpaceKey] = useState('');
+  const [settingsMsg, setSettingsMsg] = useState(null);
+  const [savedSpace, setSavedSpace] = useState(null);
+
+  const loadSettings = async (pk) => {
+    if (!pk) return;
+    try {
+      const r = await invoke('getSettings', { projectKey: pk });
+      setSavedSpace(r.evidenceSpaceKey || null);
+    } catch {
+      setSavedSpace(null);
+    }
+  };
+  useEffect(() => {
+    loadSettings(projectKey);
+  }, [projectKey]);
+
+  const saveSpace = async () => {
+    setSettingsMsg(null);
+    try {
+      const r = await invoke('saveSettings', { projectKey, evidenceSpaceKey: spaceKey });
+      setSavedSpace(r.evidenceSpaceKey || null);
+      setSettingsMsg({ ok: true, text: r.message });
+    } catch (e) {
+      setSettingsMsg({ ok: false, text: e.message || String(e) });
+    }
+  };
+
+  const createSpace = async () => {
+    setSettingsMsg({ ok: true, text: 'Creating the space…' });
+    try {
+      const r = await invoke('createEvidenceSpace', { projectKey, spaceKey });
+      setSavedSpace(r.spaceKey);
+      setSettingsMsg({ ok: true, text: r.message });
+    } catch (e) {
+      setSettingsMsg({ ok: false, text: e.message || String(e) });
+    }
+  };
 
   const reset = async () => {
     setConfirmReset(false);
@@ -45,8 +84,9 @@ function App() {
           setLog((l) => [...l.slice(0, -1), `${label}: ${r.message}`]);
           r = await invoke('seedStep', { step, projectKey });
         }
-        setLog((l) => [...l.slice(0, -1), `✓ ${label}: ${r.message || 'done'}`]);
+        setLog((l) => [...l.slice(0, -1), `${r?.warning ? '⚠' : '✓'} ${label}: ${r.message || 'done'}`]);
       }
+      loadSettings(projectKey);
       setLog((l) => [...l, `Done. Open the ${projectKey} project and choose TraceGuard in the sidebar, or ask the TraceGuard Auditor agent in Rovo.`]);
     } catch (e) {
       setError(e.message || String(e));
@@ -58,8 +98,9 @@ function App() {
     <Stack space="space.200">
       <Text>
         TraceGuard reads Jira issues labelled <Strong>requirement</Strong>, <Strong>test</Strong> and <Strong>risk</Strong>, and the links
-        between them. Tests record their result with the labels <Strong>result-pass</Strong> or <Strong>result-fail</Strong> (or a Done
-        status). Risks carry a <Strong>severity-…</Strong> label.
+        between them. Tests record their result with the labels <Strong>result-pass</Strong> or <Strong>result-fail</Strong>, or with a
+        verification record (result, build, tester, date) written by the TraceGuard Auditor. A Done status alone is not a pass. Risks carry a <Strong>severity-…</Strong> label; a risk judged acceptable under ISO 14971
+        carries <Strong>risk-acceptable</Strong>.
       </Text>
       <Heading as="h3">Load the demo project</Heading>
       <Text>
@@ -100,6 +141,26 @@ function App() {
             <Text key={i}>{l}</Text>
           ))}
         </Stack>
+      ) : null}
+      <Heading as="h3">Evidence space</Heading>
+      <Text>
+        Evidence packs for {projectKey || 'a project'} are published to one Confluence space. TraceGuard never falls back to another space.
+        Current setting: <Strong>{savedSpace || `none (a space with key ${projectKey || '…'} is used if it exists)`}</Strong>.
+      </Text>
+      <Label labelFor="space">Confluence space key</Label>
+      <Textfield id="space" placeholder={projectKey || 'IPUMP'} onChange={(e) => setSpaceKey(e.target.value.trim().toUpperCase())} />
+      <Inline space="space.100">
+        <Button onClick={saveSpace} isDisabled={!projectKey}>
+          Save evidence space
+        </Button>
+        <Button onClick={createSpace} isDisabled={!projectKey}>
+          Create evidence space
+        </Button>
+      </Inline>
+      {settingsMsg ? (
+        <SectionMessage appearance={settingsMsg.ok ? 'information' : 'error'}>
+          <Text>{settingsMsg.text}</Text>
+        </SectionMessage>
       ) : null}
       {error ? (
         <SectionMessage appearance="error" title="Demo setup stopped">

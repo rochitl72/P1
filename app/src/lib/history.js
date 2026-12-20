@@ -13,12 +13,12 @@ export async function getHistory(projectKey) {
 }
 
 /** Record a coverage snapshot. Replaces the last point if it is recent and unchanged. */
-export async function recordSnapshot(projectKey, summary, at = Date.now()) {
+export async function recordSnapshot(projectKey, summary, at = Date.now(), source = 'view') {
   try {
     const history = await getHistory(projectKey);
-    const point = { t: at, coverage: summary.coverage, riskCoverage: summary.riskCoverage, gaps: summary.gapCount };
+    const point = { t: at, coverage: summary.coverage, riskCoverage: summary.riskCoverage, gaps: summary.gapCount, source };
     const last = history[history.length - 1];
-    if (last && at - last.t < SIX_HOURS) {
+    if (last && last.source !== 'sample' && at - last.t < SIX_HOURS) {
       history[history.length - 1] = point;
     } else if (!last || last.coverage !== point.coverage || last.riskCoverage !== point.riskCoverage || last.gaps !== point.gaps) {
       history.push(point);
@@ -43,7 +43,7 @@ export async function seedDemoHistory(projectKey) {
     [2, 64, 50, 13],
     [1, 68, 60, 12],
   ];
-  const points = shape.map(([d, coverage, riskCoverage, gaps]) => ({ t: now - d * day, coverage, riskCoverage, gaps }));
+  const points = shape.map(([d, coverage, riskCoverage, gaps]) => ({ t: now - d * day, coverage, riskCoverage, gaps, source: 'sample' }));
   await kvs.set(key(projectKey), points);
   return points.length;
 }
