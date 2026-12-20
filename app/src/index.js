@@ -25,7 +25,7 @@ import { getDecisions, saveDecision, clearDecisions } from './lib/impactStore';
 import { getSettings, saveSettings, clearSettings } from './lib/settings';
 import { seedProject, seedIssues, seedLinks, seedStale, clearSeedRefs } from './lib/seed';
 import { PROJECT } from './lib/seedData';
-import { recordSnapshot, seedDemoHistory, clearHistory } from './lib/history';
+import { recordSnapshot, seedDemoHistory, clearHistory, getTrackedProjects, trackProject, untrackProject } from './lib/history';
 import { route } from '@forge/api';
 
 /* ------------------------------------------------------------------ */
@@ -395,7 +395,7 @@ resolver.define('getMatrix', async ({ payload, context }) => {
   const projectKey = payload?.projectKey || context?.extension?.project?.key;
   if (!projectKey) return { error: 'No project in context.' };
   const [{ report }, base] = await Promise.all([runAnalysis(projectKey), siteUrl()]);
-  const history = await recordSnapshot(projectKey, report.summary);
+  const [history] = await Promise.all([recordSnapshot(projectKey, report.summary), trackProject(projectKey)]);
   return { projectKey, base, history, ...report };
 });
 
@@ -465,7 +465,13 @@ resolver.define('resetDemo', async ({ payload }) => {
 });
 
 async function clearProjectState(projectKey) {
-  await Promise.all([clearHistory(projectKey), clearSeedRefs(projectKey), clearDecisions(projectKey), clearSettings(projectKey)]);
+  await Promise.all([
+    clearHistory(projectKey),
+    clearSeedRefs(projectKey),
+    clearDecisions(projectKey),
+    clearSettings(projectKey),
+    untrackProject(projectKey),
+  ]);
 }
 
 async function deleteDemoIssues(projectKey, onDelete) {
@@ -538,6 +544,23 @@ export async function reqGuard(event) {
       `If the edit did not change behaviour, ask TraceGuard Auditor: "Review the change to ${key}".`,
     { asApp },
   );
+}
+
+/* ------------------------------------------------------------------ */
+/* Daily snapshot: real coverage history at zero Rovo credits          */
+/* ------------------------------------------------------------------ */
+
+export async function dailySnapshot() {
+  // Scheduled triggers have no user, so the analysis runs as the app.
+  const projects = await getTrackedProjects();
+  for (const projectKey of projects) {
+    try {
+      const { report } = await runAnalysis(projectKey, { asApp: true });
+      await recordSnapshot(projectKey, report.summary, Date.now(), 'scheduled');
+    } catch (e) {
+      console.warn(`dailySnapshot: ${projectKey} skipped: ${e.message}`);
+    }
+  }
 }
 
 export const handler = resolver.getDefinitions();

@@ -245,6 +245,11 @@ modules:
           type: user
           searchAlias: tgTester
 
+  scheduledTrigger:
+    - key: daily-coverage-snapshot
+      function: dailySnapshot
+      interval: day
+
   trigger:
     - key: requirement-change-guard
       function: reqGuard
@@ -295,6 +300,9 @@ modules:
       handler: index.recordImpactDecision
     - key: reqGuard
       handler: index.reqGuard
+    - key: dailySnapshot
+      handler: index.dailySnapshot
+      timeoutSeconds: 300
 
 resources:
   - key: prompts

@@ -434,7 +434,7 @@ function App() {
           yAccessor="value"
           colorAccessor="series"
           title="Audit-readiness trend"
-          subtitle="Coverage over time, recorded each time this page or the agent checks the project"
+          subtitle="Coverage over time, recorded when this page is opened and once a day by a scheduled check"
           height={260}
           hideMenu
         />
