@@ -1,0 +1,1392 @@
+{
+  "tracebench": 1,
+  "command": "npm run bench",
+  "engine": {
+    "analyse": "src/lib/gaps.js",
+    "normaliseIssue": "src/lib/jira.js (shim, normalise.js not present yet)",
+    "classifyEdit": null,
+    "commit": "055059f",
+    "srcLibDirty": false
+  },
+  "config": {
+    "sim": {
+      "days": 30,
+      "reportDay": 29,
+      "weekOldDay": 22,
+      "safetyShare": 0.4,
+      "criticalRiskShare": 0.3,
+      "testsPerRequirement": [
+        1,
+        2
+      ],
+      "risksPerRequirement": 0.5,
+      "controlsPerRisk": [
+        1,
+        3
+      ],
+      "rates": {
+        "substantiveEdit": 0.01,
+        "editorialEdit": 0.01,
+        "testRerun": 0.03,
+        "rerunFails": 0.1,
+        "wontDo": 0.002,
+        "noise": 0.01,
+        "newRequirement": 0.05,
+        "newRisk": 0.03,
+        "linkRemoved": 0.001,
+        "newUnrunTest": 0.005
+      }
+    },
+    "runs": [
+      {
+        "size": 25,
+        "seeds": 200
+      },
+      {
+        "size": 100,
+        "seeds": 200
+      },
+      {
+        "size": 400,
+        "seeds": 50
+      }
+    ],
+    "contenders": [
+      {
+        "name": "TraceGuard",
+        "role": "contender",
+        "buildsListOn": "start of day 29"
+      },
+      {
+        "name": "Naive link coverage",
+        "role": "contender",
+        "buildsListOn": "start of day 29"
+      },
+      {
+        "name": "Week-old perfect matrix",
+        "role": "contender",
+        "buildsListOn": "start of day 22"
+      },
+      {
+        "name": "Perfect tool on day 29",
+        "role": "reference",
+        "buildsListOn": "start of day 29"
+      },
+      {
+        "name": "No fixing",
+        "role": "reference",
+        "buildsListOn": "start of day 29"
+      }
+    ]
+  },
+  "simulation": [
+    {
+      "size": 25,
+      "seeds": 200,
+      "day29TrueHighPerProject": {
+        "mean": 6.32,
+        "min": 1,
+        "max": 15
+      },
+      "contenders": {
+        "TraceGuard": {
+          "audits": 200,
+          "pctAuditsWithHigh": 56,
+          "highPerAudit": {
+            "mean": 0.91,
+            "min": 0,
+            "max": 4
+          },
+          "pctWithHighRightAfterFix": 17,
+          "highRightAfterFix": {
+            "mean": 0.18,
+            "min": 0,
+            "max": 2
+          },
+          "meanReported": 13.2,
+          "auditHighByType": {
+            "STALE_EVIDENCE": 0.57,
+            "TEST_FAILED": 0.23,
+            "RISK_UNMITIGATED": 0.03,
+            "REQ_NO_TEST": 0.06,
+            "RISK_CONTROL_UNVERIFIED": 0.01,
+            "TEST_NOT_RUN": 0.01
+          },
+          "day29": {
+            "REQ_NO_TEST": {
+              "tp": 140,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "TEST_FAILED": {
+              "tp": 464,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "TEST_NOT_RUN": {
+              "tp": 491,
+              "fp": 0,
+              "fn": 12,
+              "sevDiff": 18,
+              "recall": 97.6,
+              "precision": 100
+            },
+            "STALE_EVIDENCE": {
+              "tp": 1195,
+              "fp": 0,
+              "fn": 103,
+              "sevDiff": 472,
+              "recall": 92.1,
+              "precision": 100
+            },
+            "RISK_UNMITIGATED": {
+              "tp": 84,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "RISK_CONTROL_UNVERIFIED": {
+              "tp": 42,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "ORPHAN_TEST": {
+              "tp": 230,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            }
+          }
+        },
+        "Naive link coverage": {
+          "audits": 200,
+          "pctAuditsWithHigh": 93,
+          "highPerAudit": {
+            "mean": 2.9,
+            "min": 0,
+            "max": 10
+          },
+          "pctWithHighRightAfterFix": 90,
+          "highRightAfterFix": {
+            "mean": 2.4,
+            "min": 0,
+            "max": 10
+          },
+          "meanReported": 3.5,
+          "auditHighByType": {
+            "STALE_EVIDENCE": 2.56,
+            "TEST_FAILED": 0.23,
+            "TEST_NOT_RUN": 0.01,
+            "RISK_UNMITIGATED": 0.03,
+            "REQ_NO_TEST": 0.06,
+            "RISK_CONTROL_UNVERIFIED": 0.01
+          },
+          "day29": {
+            "REQ_NO_TEST": {
+              "tp": 140,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "TEST_FAILED": {
+              "tp": 464,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "TEST_NOT_RUN": {
+              "tp": 17,
+              "fp": 0,
+              "fn": 486,
+              "sevDiff": 0,
+              "recall": 3.4,
+              "precision": 100
+            },
+            "STALE_EVIDENCE": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1298,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            },
+            "RISK_UNMITIGATED": {
+              "tp": 84,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "RISK_CONTROL_UNVERIFIED": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 42,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            },
+            "ORPHAN_TEST": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 230,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            }
+          }
+        },
+        "Week-old perfect matrix": {
+          "audits": 200,
+          "pctAuditsWithHigh": 90.5,
+          "highPerAudit": {
+            "mean": 2.33,
+            "min": 0,
+            "max": 9
+          },
+          "pctWithHighRightAfterFix": 80,
+          "highRightAfterFix": {
+            "mean": 1.68,
+            "min": 0,
+            "max": 7
+          },
+          "meanReported": 11.7,
+          "auditHighByType": {
+            "STALE_EVIDENCE": 1.01,
+            "TEST_FAILED": 0.94,
+            "RISK_UNMITIGATED": 0.09,
+            "REQ_NO_TEST": 0.21,
+            "RISK_CONTROL_UNVERIFIED": 0.09
+          },
+          "day29": {
+            "REQ_NO_TEST": {
+              "tp": 108,
+              "fp": 4,
+              "fn": 32,
+              "sevDiff": 0,
+              "recall": 77.1,
+              "precision": 96.4
+            },
+            "TEST_FAILED": {
+              "tp": 292,
+              "fp": 53,
+              "fn": 172,
+              "sevDiff": 0,
+              "recall": 62.9,
+              "precision": 84.6
+            },
+            "TEST_NOT_RUN": {
+              "tp": 347,
+              "fp": 70,
+              "fn": 156,
+              "sevDiff": 7,
+              "recall": 69,
+              "precision": 83.2
+            },
+            "STALE_EVIDENCE": {
+              "tp": 906,
+              "fp": 277,
+              "fn": 392,
+              "sevDiff": 0,
+              "recall": 69.8,
+              "precision": 76.6
+            },
+            "RISK_UNMITIGATED": {
+              "tp": 72,
+              "fp": 0,
+              "fn": 12,
+              "sevDiff": 0,
+              "recall": 85.7,
+              "precision": 100
+            },
+            "RISK_CONTROL_UNVERIFIED": {
+              "tp": 23,
+              "fp": 1,
+              "fn": 19,
+              "sevDiff": 0,
+              "recall": 54.8,
+              "precision": 95.8
+            },
+            "ORPHAN_TEST": {
+              "tp": 181,
+              "fp": 0,
+              "fn": 49,
+              "sevDiff": 0,
+              "recall": 78.7,
+              "precision": 100
+            }
+          }
+        },
+        "Perfect tool on day 29": {
+          "audits": 200,
+          "pctAuditsWithHigh": 49,
+          "highPerAudit": {
+            "mean": 0.76,
+            "min": 0,
+            "max": 4
+          },
+          "pctWithHighRightAfterFix": 0,
+          "highRightAfterFix": {
+            "mean": 0,
+            "min": 0,
+            "max": 0
+          },
+          "meanReported": 13.8,
+          "auditHighByType": {
+            "STALE_EVIDENCE": 0.43,
+            "TEST_FAILED": 0.23,
+            "RISK_UNMITIGATED": 0.03,
+            "REQ_NO_TEST": 0.06,
+            "RISK_CONTROL_UNVERIFIED": 0.01
+          },
+          "day29": {
+            "REQ_NO_TEST": {
+              "tp": 140,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "TEST_FAILED": {
+              "tp": 464,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "TEST_NOT_RUN": {
+              "tp": 503,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "STALE_EVIDENCE": {
+              "tp": 1298,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "RISK_UNMITIGATED": {
+              "tp": 84,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "RISK_CONTROL_UNVERIFIED": {
+              "tp": 42,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "ORPHAN_TEST": {
+              "tp": 230,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            }
+          }
+        },
+        "No fixing": {
+          "audits": 200,
+          "pctAuditsWithHigh": 100,
+          "highPerAudit": {
+            "mean": 6.64,
+            "min": 1,
+            "max": 14
+          },
+          "pctWithHighRightAfterFix": 100,
+          "highRightAfterFix": {
+            "mean": 6.32,
+            "min": 1,
+            "max": 15
+          },
+          "meanReported": 0,
+          "auditHighByType": {
+            "STALE_EVIDENCE": 2.67,
+            "RISK_UNMITIGATED": 0.45,
+            "TEST_FAILED": 2.44,
+            "TEST_NOT_RUN": 0.1,
+            "REQ_NO_TEST": 0.76,
+            "RISK_CONTROL_UNVERIFIED": 0.22
+          },
+          "day29": {
+            "REQ_NO_TEST": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 140,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            },
+            "TEST_FAILED": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 464,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            },
+            "TEST_NOT_RUN": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 503,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            },
+            "STALE_EVIDENCE": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1298,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            },
+            "RISK_UNMITIGATED": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 84,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            },
+            "RISK_CONTROL_UNVERIFIED": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 42,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            },
+            "ORPHAN_TEST": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 230,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "size": 100,
+      "seeds": 200,
+      "day29TrueHighPerProject": {
+        "mean": 24.5,
+        "min": 14,
+        "max": 41
+      },
+      "contenders": {
+        "TraceGuard": {
+          "audits": 200,
+          "pctAuditsWithHigh": 99.5,
+          "highPerAudit": {
+            "mean": 3.58,
+            "min": 0,
+            "max": 9
+          },
+          "pctWithHighRightAfterFix": 51.5,
+          "highRightAfterFix": {
+            "mean": 0.7,
+            "min": 0,
+            "max": 4
+          },
+          "meanReported": 50.5,
+          "auditHighByType": {
+            "TEST_FAILED": 1,
+            "STALE_EVIDENCE": 2.19,
+            "RISK_UNMITIGATED": 0.1,
+            "REQ_NO_TEST": 0.21,
+            "RISK_CONTROL_UNVERIFIED": 0.07,
+            "TEST_NOT_RUN": 0.01
+          },
+          "day29": {
+            "REQ_NO_TEST": {
+              "tp": 509,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "TEST_FAILED": {
+              "tp": 1860,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "TEST_NOT_RUN": {
+              "tp": 1879,
+              "fp": 0,
+              "fn": 39,
+              "sevDiff": 87,
+              "recall": 98,
+              "precision": 100
+            },
+            "STALE_EVIDENCE": {
+              "tp": 4551,
+              "fp": 1,
+              "fn": 433,
+              "sevDiff": 1844,
+              "recall": 91.3,
+              "precision": 100
+            },
+            "RISK_UNMITIGATED": {
+              "tp": 271,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "RISK_CONTROL_UNVERIFIED": {
+              "tp": 159,
+              "fp": 0,
+              "fn": 1,
+              "sevDiff": 0,
+              "recall": 99.4,
+              "precision": 100
+            },
+            "ORPHAN_TEST": {
+              "tp": 875,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            }
+          }
+        },
+        "Naive link coverage": {
+          "audits": 200,
+          "pctAuditsWithHigh": 100,
+          "highPerAudit": {
+            "mean": 11.21,
+            "min": 3,
+            "max": 19
+          },
+          "pctWithHighRightAfterFix": 100,
+          "highRightAfterFix": {
+            "mean": 9.26,
+            "min": 2,
+            "max": 16
+          },
+          "meanReported": 13.6,
+          "auditHighByType": {
+            "STALE_EVIDENCE": 9.77,
+            "TEST_FAILED": 1,
+            "RISK_UNMITIGATED": 0.1,
+            "REQ_NO_TEST": 0.21,
+            "RISK_CONTROL_UNVERIFIED": 0.07,
+            "TEST_NOT_RUN": 0.06
+          },
+          "day29": {
+            "REQ_NO_TEST": {
+              "tp": 509,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "TEST_FAILED": {
+              "tp": 1860,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "TEST_NOT_RUN": {
+              "tp": 80,
+              "fp": 0,
+              "fn": 1838,
+              "sevDiff": 0,
+              "recall": 4.2,
+              "precision": 100
+            },
+            "STALE_EVIDENCE": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 4984,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            },
+            "RISK_UNMITIGATED": {
+              "tp": 271,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "RISK_CONTROL_UNVERIFIED": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 160,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            },
+            "ORPHAN_TEST": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 875,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            }
+          }
+        },
+        "Week-old perfect matrix": {
+          "audits": 200,
+          "pctAuditsWithHigh": 100,
+          "highPerAudit": {
+            "mean": 9.19,
+            "min": 1,
+            "max": 18
+          },
+          "pctWithHighRightAfterFix": 100,
+          "highRightAfterFix": {
+            "mean": 6.82,
+            "min": 1,
+            "max": 14
+          },
+          "meanReported": 44.6,
+          "auditHighByType": {
+            "TEST_FAILED": 3.58,
+            "STALE_EVIDENCE": 4.1,
+            "REQ_NO_TEST": 0.79,
+            "RISK_UNMITIGATED": 0.47,
+            "RISK_CONTROL_UNVERIFIED": 0.21,
+            "TEST_NOT_RUN": 0.04
+          },
+          "day29": {
+            "REQ_NO_TEST": {
+              "tp": 381,
+              "fp": 10,
+              "fn": 128,
+              "sevDiff": 0,
+              "recall": 74.9,
+              "precision": 97.4
+            },
+            "TEST_FAILED": {
+              "tp": 1217,
+              "fp": 246,
+              "fn": 643,
+              "sevDiff": 0,
+              "recall": 65.4,
+              "precision": 83.2
+            },
+            "TEST_NOT_RUN": {
+              "tp": 1267,
+              "fp": 329,
+              "fn": 651,
+              "sevDiff": 23,
+              "recall": 66.1,
+              "precision": 79.4
+            },
+            "STALE_EVIDENCE": {
+              "tp": 3386,
+              "fp": 1125,
+              "fn": 1598,
+              "sevDiff": 0,
+              "recall": 67.9,
+              "precision": 75.1
+            },
+            "RISK_UNMITIGATED": {
+              "tp": 196,
+              "fp": 0,
+              "fn": 75,
+              "sevDiff": 0,
+              "recall": 72.3,
+              "precision": 100
+            },
+            "RISK_CONTROL_UNVERIFIED": {
+              "tp": 114,
+              "fp": 26,
+              "fn": 46,
+              "sevDiff": 0,
+              "recall": 71.3,
+              "precision": 81.4
+            },
+            "ORPHAN_TEST": {
+              "tp": 632,
+              "fp": 0,
+              "fn": 243,
+              "sevDiff": 0,
+              "recall": 72.2,
+              "precision": 100
+            }
+          }
+        },
+        "Perfect tool on day 29": {
+          "audits": 200,
+          "pctAuditsWithHigh": 96.5,
+          "highPerAudit": {
+            "mean": 2.98,
+            "min": 0,
+            "max": 8
+          },
+          "pctWithHighRightAfterFix": 0,
+          "highRightAfterFix": {
+            "mean": 0,
+            "min": 0,
+            "max": 0
+          },
+          "meanReported": 52.9,
+          "auditHighByType": {
+            "TEST_FAILED": 1,
+            "STALE_EVIDENCE": 1.59,
+            "RISK_UNMITIGATED": 0.1,
+            "REQ_NO_TEST": 0.21,
+            "RISK_CONTROL_UNVERIFIED": 0.07
+          },
+          "day29": {
+            "REQ_NO_TEST": {
+              "tp": 509,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "TEST_FAILED": {
+              "tp": 1860,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "TEST_NOT_RUN": {
+              "tp": 1918,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "STALE_EVIDENCE": {
+              "tp": 4984,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "RISK_UNMITIGATED": {
+              "tp": 271,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "RISK_CONTROL_UNVERIFIED": {
+              "tp": 160,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "ORPHAN_TEST": {
+              "tp": 875,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            }
+          }
+        },
+        "No fixing": {
+          "audits": 200,
+          "pctAuditsWithHigh": 100,
+          "highPerAudit": {
+            "mean": 25.48,
+            "min": 15,
+            "max": 40
+          },
+          "pctWithHighRightAfterFix": 100,
+          "highRightAfterFix": {
+            "mean": 24.5,
+            "min": 14,
+            "max": 41
+          },
+          "meanReported": 0,
+          "auditHighByType": {
+            "TEST_FAILED": 9.67,
+            "STALE_EVIDENCE": 10.3,
+            "REQ_NO_TEST": 2.73,
+            "RISK_UNMITIGATED": 1.45,
+            "TEST_NOT_RUN": 0.49,
+            "RISK_CONTROL_UNVERIFIED": 0.84
+          },
+          "day29": {
+            "REQ_NO_TEST": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 509,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            },
+            "TEST_FAILED": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1860,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            },
+            "TEST_NOT_RUN": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1918,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            },
+            "STALE_EVIDENCE": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 4984,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            },
+            "RISK_UNMITIGATED": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 271,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            },
+            "RISK_CONTROL_UNVERIFIED": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 160,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            },
+            "ORPHAN_TEST": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 875,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "size": 400,
+      "seeds": 50,
+      "day29TrueHighPerProject": {
+        "mean": 95.4,
+        "min": 76,
+        "max": 122
+      },
+      "contenders": {
+        "TraceGuard": {
+          "audits": 50,
+          "pctAuditsWithHigh": 100,
+          "highPerAudit": {
+            "mean": 14.52,
+            "min": 7,
+            "max": 29
+          },
+          "pctWithHighRightAfterFix": 94,
+          "highRightAfterFix": {
+            "mean": 3.24,
+            "min": 0,
+            "max": 8
+          },
+          "meanReported": 202.8,
+          "auditHighByType": {
+            "STALE_EVIDENCE": 9.02,
+            "TEST_FAILED": 3.78,
+            "RISK_UNMITIGATED": 0.42,
+            "RISK_CONTROL_UNVERIFIED": 0.38,
+            "REQ_NO_TEST": 0.88,
+            "TEST_NOT_RUN": 0.04
+          },
+          "day29": {
+            "REQ_NO_TEST": {
+              "tp": 504,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "TEST_FAILED": {
+              "tp": 1717,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "TEST_NOT_RUN": {
+              "tp": 1965,
+              "fp": 0,
+              "fn": 43,
+              "sevDiff": 96,
+              "recall": 97.9,
+              "precision": 100
+            },
+            "STALE_EVIDENCE": {
+              "tp": 4631,
+              "fp": 0,
+              "fn": 475,
+              "sevDiff": 1829,
+              "recall": 90.7,
+              "precision": 100
+            },
+            "RISK_UNMITIGATED": {
+              "tp": 245,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "RISK_CONTROL_UNVERIFIED": {
+              "tp": 188,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "ORPHAN_TEST": {
+              "tp": 891,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            }
+          }
+        },
+        "Naive link coverage": {
+          "audits": 50,
+          "pctAuditsWithHigh": 100,
+          "highPerAudit": {
+            "mean": 45.62,
+            "min": 32,
+            "max": 61
+          },
+          "pctWithHighRightAfterFix": 100,
+          "highRightAfterFix": {
+            "mean": 37.58,
+            "min": 27,
+            "max": 48
+          },
+          "meanReported": 51.2,
+          "auditHighByType": {
+            "STALE_EVIDENCE": 39.94,
+            "TEST_FAILED": 3.86,
+            "RISK_UNMITIGATED": 0.42,
+            "RISK_CONTROL_UNVERIFIED": 0.38,
+            "REQ_NO_TEST": 0.88,
+            "TEST_NOT_RUN": 0.14
+          },
+          "day29": {
+            "REQ_NO_TEST": {
+              "tp": 504,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "TEST_FAILED": {
+              "tp": 1717,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "TEST_NOT_RUN": {
+              "tp": 94,
+              "fp": 0,
+              "fn": 1914,
+              "sevDiff": 0,
+              "recall": 4.7,
+              "precision": 100
+            },
+            "STALE_EVIDENCE": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 5106,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            },
+            "RISK_UNMITIGATED": {
+              "tp": 245,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "RISK_CONTROL_UNVERIFIED": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 188,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            },
+            "ORPHAN_TEST": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 891,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            }
+          }
+        },
+        "Week-old perfect matrix": {
+          "audits": 50,
+          "pctAuditsWithHigh": 100,
+          "highPerAudit": {
+            "mean": 35.7,
+            "min": 22,
+            "max": 52
+          },
+          "pctWithHighRightAfterFix": 100,
+          "highRightAfterFix": {
+            "mean": 25.98,
+            "min": 17,
+            "max": 45
+          },
+          "meanReported": 179,
+          "auditHighByType": {
+            "STALE_EVIDENCE": 16.22,
+            "TEST_FAILED": 13.02,
+            "RISK_CONTROL_UNVERIFIED": 1.24,
+            "RISK_UNMITIGATED": 1.5,
+            "REQ_NO_TEST": 3.4,
+            "TEST_NOT_RUN": 0.32
+          },
+          "day29": {
+            "REQ_NO_TEST": {
+              "tp": 364,
+              "fp": 9,
+              "fn": 140,
+              "sevDiff": 0,
+              "recall": 72.2,
+              "precision": 97.6
+            },
+            "TEST_FAILED": {
+              "tp": 1139,
+              "fp": 240,
+              "fn": 578,
+              "sevDiff": 0,
+              "recall": 66.3,
+              "precision": 82.6
+            },
+            "TEST_NOT_RUN": {
+              "tp": 1308,
+              "fp": 319,
+              "fn": 700,
+              "sevDiff": 29,
+              "recall": 65.1,
+              "precision": 80.4
+            },
+            "STALE_EVIDENCE": {
+              "tp": 3439,
+              "fp": 1149,
+              "fn": 1667,
+              "sevDiff": 0,
+              "recall": 67.4,
+              "precision": 75
+            },
+            "RISK_UNMITIGATED": {
+              "tp": 191,
+              "fp": 0,
+              "fn": 54,
+              "sevDiff": 0,
+              "recall": 78,
+              "precision": 100
+            },
+            "RISK_CONTROL_UNVERIFIED": {
+              "tp": 118,
+              "fp": 19,
+              "fn": 70,
+              "sevDiff": 0,
+              "recall": 62.8,
+              "precision": 86.1
+            },
+            "ORPHAN_TEST": {
+              "tp": 655,
+              "fp": 0,
+              "fn": 236,
+              "sevDiff": 0,
+              "recall": 73.5,
+              "precision": 100
+            }
+          }
+        },
+        "Perfect tool on day 29": {
+          "audits": 50,
+          "pctAuditsWithHigh": 100,
+          "highPerAudit": {
+            "mean": 11.5,
+            "min": 4,
+            "max": 26
+          },
+          "pctWithHighRightAfterFix": 0,
+          "highRightAfterFix": {
+            "mean": 0,
+            "min": 0,
+            "max": 0
+          },
+          "meanReported": 213.2,
+          "auditHighByType": {
+            "STALE_EVIDENCE": 6.04,
+            "TEST_FAILED": 3.76,
+            "RISK_UNMITIGATED": 0.42,
+            "RISK_CONTROL_UNVERIFIED": 0.38,
+            "REQ_NO_TEST": 0.88,
+            "TEST_NOT_RUN": 0.02
+          },
+          "day29": {
+            "REQ_NO_TEST": {
+              "tp": 504,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "TEST_FAILED": {
+              "tp": 1717,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "TEST_NOT_RUN": {
+              "tp": 2008,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "STALE_EVIDENCE": {
+              "tp": 5106,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "RISK_UNMITIGATED": {
+              "tp": 245,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "RISK_CONTROL_UNVERIFIED": {
+              "tp": 188,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "ORPHAN_TEST": {
+              "tp": 891,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            }
+          }
+        },
+        "No fixing": {
+          "audits": 50,
+          "pctAuditsWithHigh": 100,
+          "highPerAudit": {
+            "mean": 100.36,
+            "min": 80,
+            "max": 126
+          },
+          "pctWithHighRightAfterFix": 100,
+          "highRightAfterFix": {
+            "mean": 95.4,
+            "min": 76,
+            "max": 122
+          },
+          "meanReported": 0,
+          "auditHighByType": {
+            "TEST_FAILED": 36.06,
+            "STALE_EVIDENCE": 41.94,
+            "TEST_NOT_RUN": 2.24,
+            "REQ_NO_TEST": 10.78,
+            "RISK_CONTROL_UNVERIFIED": 4.02,
+            "RISK_UNMITIGATED": 5.32
+          },
+          "day29": {
+            "REQ_NO_TEST": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 504,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            },
+            "TEST_FAILED": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1717,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            },
+            "TEST_NOT_RUN": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2008,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            },
+            "STALE_EVIDENCE": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 5106,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            },
+            "RISK_UNMITIGATED": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 245,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            },
+            "RISK_CONTROL_UNVERIFIED": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 188,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            },
+            "ORPHAN_TEST": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 891,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            }
+          }
+        }
+      }
+    }
+  ],
+  "guardrail": {
+    "skipped": "src/lib/impact.js (classifyEdit) is not on this branch yet; rerun after it lands.",
+    "n": 64
+  },
+  "determinism": {
+    "runs": 1000,
+    "issues": 318,
+    "distinctHashes": 1000,
+    "pass": false,
+    "firstHash": "c9d5a4f626a1a444026fb158ef81f97035859988d8cd8f0984976552d21f0002",
+    "unstableParts": [
+      "matrix",
+      "risks"
+    ]
+  },
+  "speed": {
+    "node": "v22.23.5",
+    "platform": "linux x64",
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cores": 4,
+    "reps": 20,
+    "rows": [
+      {
+        "issues": 50,
+        "medianMs": 0.06,
+        "minMs": 0.06,
+        "maxMs": 2.97
+      },
+      {
+        "issues": 500,
+        "medianMs": 1.38,
+        "minMs": 0.81,
+        "maxMs": 3.05
+      },
+      {
+        "issues": 2000,
+        "medianMs": 3.7,
+        "minMs": 3.18,
+        "maxMs": 6.68
+      },
+      {
+        "issues": 10000,
+        "medianMs": 46.25,
+        "minMs": 36.38,
+        "maxMs": 49.5
+      }
+    ]
+  }
+}
