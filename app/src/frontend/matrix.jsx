@@ -162,7 +162,7 @@ function Stat({ label, value, sub, kind }) {
       <Stack space="space.050">
         <Text size="small">{label}</Text>
         <Heading as="h2">{value}</Heading>
-        {sub ? <Lozenge appearance={appearance || 'default'}>{sub}</Lozenge> : null}
+        {sub ? <Lozenge appearance="default">{sub}</Lozenge> : null}
       </Stack>
     </Box>
   );
