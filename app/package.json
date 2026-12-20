@@ -5,7 +5,7 @@
   "description": "TraceGuard: audit-ready traceability Rovo agent for regulated teams (Atlassian Forge)",
   "license": "MIT",
   "scripts": {
-    "test": "node --test test/",
+    "test": "node --test test/*.test.mjs",
     "lint": "forge lint"
   },
   "dependencies": {

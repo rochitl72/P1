@@ -1,0 +1,77 @@
+name: Forge deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Forge environment
+        type: choice
+        options: [development, production]
+        default: development
+      upgrade_install:
+        description: Run forge install --upgrade on the dev site after deploy
+        type: boolean
+        default: true
+      deploy:
+        description: Run forge deploy (untick to only run the extra command)
+        type: boolean
+        default: true
+      approve:
+        description: Optional validation rules to approve on deploy (for example MAJOR_VERSION_RULE)
+        type: string
+        default: ""
+      extra:
+        description: Optional extra forge command to run afterwards (for example "logs -e development -n 50")
+        type: string
+        default: ""
+
+concurrency:
+  group: forge-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  forge:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    env:
+      FORGE_EMAIL: ${{ secrets.FORGE_EMAIL }}
+      FORGE_API_TOKEN: ${{ secrets.FORGE_API_TOKEN }}
+      SITE: one-atlas-hmfl.atlassian.net
+      ENVIRONMENT: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install
+        run: |
+          npm ci || npm install
+          npm install -g @forge/cli@latest
+          forge settings set usage-analytics false
+      - name: Unit tests
+        run: npm test
+      - name: Who am I
+        run: forge whoami
+      - name: Lint
+        run: forge lint || true
+      - name: Deploy
+        if: ${{ inputs.deploy }}
+        env:
+          APPROVE: ${{ inputs.approve }}
+        run: forge deploy -e "$ENVIRONMENT" --non-interactive ${APPROVE:+--approve $APPROVE}
+      - name: Upgrade installations
+        if: ${{ inputs.deploy && inputs.upgrade_install }}
+        run: |
+          for p in jira confluence; do
+            forge install --upgrade --non-interactive -e "$ENVIRONMENT" --site "$SITE" --product "$p" --confirm-scopes \
+              || forge install --non-interactive -e "$ENVIRONMENT" --site "$SITE" --product "$p" --confirm-scopes \
+              || echo "install for $p needs attention"
+          done
+          forge install list
+      - name: Extra command
+        if: ${{ inputs.extra != '' }}
+        env:
+          EXTRA: ${{ inputs.extra }}
+        run: forge $EXTRA
