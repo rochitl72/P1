@@ -66,7 +66,7 @@ export const GAP_TYPES = {
   },
 };
 
-const stamp = (ms) => new Date(ms).toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
+const stamp = (ms) => new Date(ms).toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
 const ms = (t) => (t ? Date.parse(t) || 0 : 0);
 const byKey = (a, b) => String(a.key ?? a).localeCompare(String(b.key ?? b), 'en', { numeric: true });
 
