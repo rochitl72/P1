@@ -26,7 +26,11 @@ export async function jira(path, { method = 'GET', body, asApp = false } = {}) {
     data = text;
   }
   if (!res.ok) {
-    const msg = data && typeof data === 'object' ? JSON.stringify(data.errorMessages || data.errors || data) : String(data);
+    const msg =
+      data && typeof data === 'object'
+        ? [...(data.errorMessages || []), ...Object.entries(data.errors || {}).map(([k, v]) => `${k}: ${v}`)].join('; ') ||
+          JSON.stringify(data)
+        : String(data);
     const err = new Error(`Jira ${method} failed (${res.status}): ${msg}`);
     err.status = res.status;
     throw err;

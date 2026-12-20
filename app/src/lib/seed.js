@@ -17,6 +17,8 @@ export async function seedProject({ projectKey = PROJECT.key, projectName = PROJ
     if (e.status !== 404) throw e;
   }
   const me = await jira(route`/rest/api/3/myself`);
+  // Project names must be unique on a site, so a second demo project gets its key in the name.
+  if (projectKey !== PROJECT.key && projectName === PROJECT.name) projectName = `${PROJECT.name} (${projectKey})`;
   const p = await jira(route`/rest/api/3/project`, {
     method: 'POST',
     body: {
