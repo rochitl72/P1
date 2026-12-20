@@ -8,19 +8,35 @@ modules:
         evidence pack to Confluence.
       prompt: resource:prompts;auditor.txt
       conversationStarters:
-        - Are we audit ready for project IPUMP?
-        - Which safety-critical requirements have no test?
-        - Which risks have no verified control?
-        - Publish the audit evidence page for IPUMP
+        - Are we audit ready for IPUMP?
+        - Review the latest change to IPUMP-1
+        - Which safety-critical requirements are not verified?
+        - Publish the evidence pack for release 2.1
       followUpPrompt: Suggest the single most useful next step to close the remaining
         audit gaps.
       actions:
         - get-audit-readiness
         - get-requirement-trace
+        - get-change-impact
         - create-missing-test
         - link-risk-control
         - record-test-result
+        - record-impact-decision
         - publish-evidence-page
+      skills:
+        - traceguard-audit-review
+
+  rovo:skill:
+    - key: traceguard-audit-review
+      source:
+        dir: skills/traceguard-audit-review
+      dependencies:
+        tools:
+          - get-audit-readiness
+          - get-requirement-trace
+          - get-change-impact
+          - create-missing-test
+          - publish-evidence-page
 
   action:
     - key: get-audit-readiness
@@ -102,8 +118,9 @@ modules:
       name: Record test result
       function: recordTestResult
       actionVerb: UPDATE
-      description: Records a pass or fail result on a test issue. Only call when the
-        user states the test was executed, and after they confirm.
+      description: Records a pass or fail result on a test issue as a structured
+        verification record (result, build, tester, time). Only call when the user
+        states the test was executed, and after they confirm.
       inputs:
         testKey:
           title: Test key
@@ -115,18 +132,25 @@ modules:
           type: string
           required: true
           description: pass or fail
+        build:
+          title: Build
+          type: string
+          required: false
+          description: The build or version the test ran on, for example 2.1.0. Ask the
+            user for it.
         note:
           title: Note
           type: string
           required: false
-          description: Optional note such as build number or tester.
+          description: Optional note, for example the test environment.
     - key: publish-evidence-page
       name: Publish evidence page
       function: publishEvidencePage
       actionVerb: CREATE
-      description: Writes the audit evidence pack (verdict, gaps, traceability matrix,
-        risk controls, sign-off table) as a new Confluence page. Only call after
-        the user confirms.
+      description: Writes the audit evidence pack (provenance and input hash, verdict,
+        gaps, traceability matrix, risk controls, change decisions, verification
+        records, sign-off table) to the release's Confluence page, adding a new
+        page version if it exists. Only call after the user confirms.
       inputs:
         projectKey:
           title: Project key
@@ -137,12 +161,65 @@ modules:
           title: Confluence space key
           type: string
           required: false
-          description: Space to publish in. Leave empty to use a space named after the project.
+          description: Confluence space key to publish in. Leave empty to use the
+            evidence space saved in TraceGuard setup, or a space with the project key.
         release:
           title: Release
           type: string
           required: false
           description: Release name for the page title, for example 2.1.
+
+    - key: get-change-impact
+      name: Get change impact
+      function: getChangeImpact
+      actionVerb: GET
+      description: Reviews the latest edit to a requirement's summary, description or
+        acceptance criteria. Returns before and after text, TraceGuard's guardrail
+        verdict (allowedDecisions), the linked tests with their steps and results,
+        affected risks, current gaps and the changeId to use when recording a
+        decision.
+      inputs:
+        issueKey:
+          title: Requirement key
+          type: string
+          required: false
+          description: Requirement issue key such as IPUMP-1. Leave empty to use the issue
+            currently open.
+    - key: record-impact-decision
+      name: Record change-impact decision
+      function: recordImpactDecision
+      actionVerb: CREATE
+      description: Records whether a requirement edit is editorial (no re-verification)
+        or substantive (tests must be re-run), with the confirming person's name.
+        TraceGuard refuses "editorial" when its guardrail says the edit changed
+        numbers, units, limits, obligations, negations or conditions. Only call
+        after the user confirms the decision and rationale.
+      inputs:
+        requirementKey:
+          title: Requirement key
+          type: string
+          required: true
+          description: Key of the edited requirement.
+        decision:
+          title: Decision
+          type: string
+          required: true
+          description: editorial or substantive
+        rationale:
+          title: Rationale
+          type: string
+          required: true
+          description: One sentence explaining the decision (at least 20 characters).
+        affectedTests:
+          title: Tests to re-run
+          type: string
+          required: false
+          description: Comma-separated test keys that must be re-run (for substantive).
+        changeId:
+          title: Change ID
+          type: string
+          required: true
+          description: The changeId returned by get-change-impact for the reviewed edit.
 
   rovo:mcp:
     - key: traceguard-mcp
@@ -150,8 +227,27 @@ modules:
       tools:
         - get-audit-readiness
         - get-requirement-trace
+        - get-change-impact
         - create-missing-test
         - publish-evidence-page
+
+  jira:entityProperty:
+    - key: traceguard-verification-index
+      entityType: issue
+      propertyKey: traceguard-verification
+      values:
+        - path: result
+          type: string
+          searchAlias: tgResult
+        - path: build
+          type: string
+          searchAlias: tgBuild
+        - path: recordedAt
+          type: date
+          searchAlias: tgRecordedAt
+        - path: tester
+          type: user
+          searchAlias: tgTester
 
   trigger:
     - key: requirement-change-guard
@@ -197,6 +293,10 @@ modules:
       handler: index.recordTestResult
     - key: publishEvidencePage
       handler: index.publishEvidencePage
+    - key: getChangeImpact
+      handler: index.getChangeImpact
+    - key: recordImpactDecision
+      handler: index.recordImpactDecision
     - key: reqGuard
       handler: index.reqGuard
 
@@ -226,6 +326,14 @@ permissions:
     - storage:app
 
 app:
+  rovo:
+    tag: tguard
+    description: Audit-readiness checks and change-impact review for regulated software traceability
+    keywords:
+      - traceability
+      - audit
+      - iec-62304
+      - iso-14971
   runtime:
     name: nodejs22.x
   id: ari:cloud:ecosystem::app/59268ec0-8419-4543-bf89-4680948d9367
