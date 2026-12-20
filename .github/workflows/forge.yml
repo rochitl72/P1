@@ -52,6 +52,12 @@ jobs:
           forge settings set usage-analytics false
       - name: Unit tests
         run: npm test
+      - name: Check credentials shape (no values printed)
+        run: |
+          echo "email length: ${#FORGE_EMAIL}"
+          echo "token length: ${#FORGE_API_TOKEN}"
+          case "$FORGE_API_TOKEN" in ATATT*) echo "token prefix OK";; *) echo "token does not start with ATATT";; esac
+          if printf '%s' "$FORGE_API_TOKEN" | grep -q '[[:space:]]'; then echo "token contains whitespace"; fi
       - name: Who am I
         run: forge whoami
       - name: Lint
