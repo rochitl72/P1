@@ -66,7 +66,12 @@ jobs:
         if: ${{ inputs.deploy }}
         env:
           APPROVE: ${{ inputs.approve }}
-        run: forge deploy -e "$ENVIRONMENT" --non-interactive ${APPROVE:+--approve $APPROVE}
+        run: |
+          for i in 1 2 3; do
+            forge deploy -e "$ENVIRONMENT" --non-interactive --verbose ${APPROVE:+--approve $APPROVE} && exit 0
+            echo "deploy attempt $i failed, retrying in 20s"; sleep 20
+          done
+          exit 1
       - name: Upgrade installations
         if: ${{ inputs.deploy && inputs.upgrade_install }}
         run: |
