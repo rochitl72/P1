@@ -55,3 +55,34 @@ export async function clearHistory(projectKey) {
     // nothing to clear
   }
 }
+
+const TRACKED = 'tracked-projects';
+const MAX_TRACKED = 20;
+
+/** Projects whose page has been opened; the daily snapshot records their coverage. */
+export async function getTrackedProjects() {
+  try {
+    return (await kvs.get(TRACKED)) || [];
+  } catch {
+    return [];
+  }
+}
+
+export async function trackProject(projectKey) {
+  try {
+    const list = await getTrackedProjects();
+    if (list.includes(projectKey)) return;
+    await kvs.set(TRACKED, [...list, projectKey].slice(-MAX_TRACKED));
+  } catch {
+    // tracking is best effort
+  }
+}
+
+export async function untrackProject(projectKey) {
+  try {
+    const list = await getTrackedProjects();
+    if (list.includes(projectKey)) await kvs.set(TRACKED, list.filter((k) => k !== projectKey));
+  } catch {
+    // best effort
+  }
+}
