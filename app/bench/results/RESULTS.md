@@ -6,7 +6,7 @@
 
 **Reproduce.** `cd app && npm run bench` (plain Node 20+, no dependencies, no network, under a minute on a laptop). Same code, same numbers: every result except the timings is seeded and deterministic.
 
-**Engine under test.** `analyse` from `src/lib/gaps.js`, `normaliseIssue` from `src/lib/jira.js (shim, normalise.js not present yet)`, `classifyEdit` from `not available`. Commit `055059f`.
+**Engine under test.** `analyse` from `src/lib/gaps.js`, `normaliseIssue` from `src/lib/normalise.js`, `classifyEdit` from `src/lib/impact.js`. Commit `11e359a`.
 
 ## Headline
 
@@ -16,7 +16,7 @@ Left chart: 25-requirement projects, 200 seeds. Right chart and table: 100-requi
 
 | Approach | Audits with ≥1 high finding | High findings per audit, mean (range) | High findings left right after the day-29 fix |
 |---|---|---|---|
-| TraceGuard | 99.5% | 3.58 (0–9) | 0.70 |
+| TraceGuard | 96.0% | 2.96 (0–8) | 0.00 |
 | Naive link coverage | 100.0% | 11.21 (3–19) | 9.26 |
 | Week-old perfect matrix | 100.0% | 9.19 (1–18) | 6.82 |
 | Perfect tool on day 29 *(reference)* | 96.5% | 2.98 (0–8) | 0.00 |
@@ -25,24 +25,24 @@ Left chart: 25-requirement projects, 200 seeds. Right chart and table: 100-requi
 **Reading it.**
 
 - The "Perfect tool on day 29" row is the floor: a tool that sees the true state and is fixed perfectly still faces new events on days 29 and 30. Its findings (2.98 per audit) all come from those two days.
-- TraceGuard leaves 0.70 high findings per project right after the fix, before any new event. A perfect tool leaves 0.00. Those are gaps the engine did not report on day 29 (see the recall table below), so they are engine defects, not timing.
+- TraceGuard leaves no high findings right after the fix, so its residual findings come only from events on days 29 and 30. That is the case for the live guard, which flags edits as they happen.
 - "% of audits with ≥1 high finding" saturates on bigger projects, because some new event almost always lands in the last two days. High findings per audit separates the approaches better there.
 
 ## All sizes
 
 | Size | Seeds | Approach | Audits with ≥1 high | High per audit, mean (range) | Left right after fix, mean |
 |---|---|---|---|---|---|
-| 25 | 200 | TraceGuard | 56.0% | 0.91 (0–4) | 0.18 |
+| 25 | 200 | TraceGuard | 48.5% | 0.76 (0–4) | 0.00 |
 | 25 | 200 | Naive link coverage | 93.0% | 2.90 (0–10) | 2.40 |
 | 25 | 200 | Week-old perfect matrix | 90.5% | 2.33 (0–9) | 1.68 |
 | 25 | 200 | Perfect tool on day 29 | 49.0% | 0.76 (0–4) | 0.00 |
 | 25 | 200 | No fixing | 100.0% | 6.64 (1–14) | 6.32 |
-| 100 | 200 | TraceGuard | 99.5% | 3.58 (0–9) | 0.70 |
+| 100 | 200 | TraceGuard | 96.0% | 2.96 (0–8) | 0.00 |
 | 100 | 200 | Naive link coverage | 100.0% | 11.21 (3–19) | 9.26 |
 | 100 | 200 | Week-old perfect matrix | 100.0% | 9.19 (1–18) | 6.82 |
 | 100 | 200 | Perfect tool on day 29 | 96.5% | 2.98 (0–8) | 0.00 |
 | 100 | 200 | No fixing | 100.0% | 25.48 (15–40) | 24.50 |
-| 400 | 50 | TraceGuard | 100.0% | 14.52 (7–29) | 3.24 |
+| 400 | 50 | TraceGuard | 100.0% | 11.56 (4–26) | 0.00 |
 | 400 | 50 | Naive link coverage | 100.0% | 45.62 (32–61) | 37.58 |
 | 400 | 50 | Week-old perfect matrix | 100.0% | 35.70 (22–52) | 25.98 |
 | 400 | 50 | Perfect tool on day 29 | 100.0% | 11.50 (4–26) | 0.00 |
@@ -58,23 +58,49 @@ Against the oracle on day 29, pooled over all 450 runs. A finding matches when t
 |---|---|---|---|---|
 | REQ_NO_TEST | 1153 | 100.0% / 100.0% | 100.0% / 100.0% | 74.0% / 97.4% |
 | TEST_FAILED | 4041 | 100.0% / 100.0% | 100.0% / 100.0% | 65.5% / 83.1% |
-| TEST_NOT_RUN | 4429 | 97.9% / 100.0% | 4.3% / 100.0% | 66.0% / 80.3% |
-| STALE_EVIDENCE | 11388 | 91.1% / 100.0% | 0.0% / not reported | 67.9% / 75.2% |
+| TEST_NOT_RUN | 4429 | 100.0% / 100.0% | 4.3% / 100.0% | 66.0% / 80.3% |
+| STALE_EVIDENCE | 11388 | 100.0% / 100.0% | 0.0% / not reported | 67.9% / 75.2% |
 | RISK_UNMITIGATED | 600 | 100.0% / 100.0% | 100.0% / 100.0% | 76.5% / 100.0% |
-| RISK_CONTROL_UNVERIFIED | 390 | 99.7% / 100.0% | 0.0% / not reported | 65.4% / 84.7% |
+| RISK_CONTROL_UNVERIFIED | 390 | 100.0% / 100.0% | 0.0% / not reported | 65.4% / 84.7% |
 | ORPHAN_TEST | 1996 | 100.0% / 100.0% | 0.0% / not reported | 73.5% / 100.0% |
 
-TraceGuard gives a different severity from the oracle on 201 of 4335 matched TEST_NOT_RUN, 4145 of 10377 matched STALE_EVIDENCE. The team still fixes them, so this does not change the audit numbers, but it can change the audit-ready verdict the page shows.
-
-TraceGuard disagrees with the oracle on: TEST_NOT_RUN (94 missed, 0 extra), STALE_EVIDENCE (1011 missed, 1 extra), RISK_CONTROL_UNVERIFIED (1 missed, 0 extra). The simulation includes the traps the brief names: unrelated labels and comments on passing tests, and tests closed as "Won't do" with no result.
+TraceGuard agrees with the oracle on every gap, including the traps the brief names (unrelated labels and comments on passing tests, tests closed as "Won't do").
 
 ## Guardrail corpus
 
-Not run: src/lib/impact.js (classifyEdit) is not on this branch yet; rerun after it lands. The corpus is ready in `bench/edits.json` (64 labelled edits).
+`bench/edits.json`: 64 before/after requirement edits in the insulin-pump domain (45 substantive, 19 editorial), run through `classifyEdit`.
+
+- **Substantive edits in the number, unit, comparator, modal, negation and logic groups forced substantive: 36 of 36 (100.0%).**
+- **Editorial edits left eligible for an editorial decision: 16 of 19 (84.2%).** The others are forced substantive, the safe direction:
+  - E19 (comparator) "The basal rate shall not exceed 3 U/h." → "The basal rate shall be at most 3 U/h.": Comparators and limits changed: {"exceed":1} → {"at most":1}; Negations changed: {"not":1} → {}
+  - E49 (typo) "The reservoir alarm repeats every 15 minuets." → "The reservoir alarm repeats every 15 minutes.": Numbers and quantities changed: ["15"] → ["15 minutes"]; Units changed: {} → {"minutes":1}
+  - E55 (formatting) "Max Bolus default for the Adult profile is 10 U." → "Max Bolus default for the Adult profile is 10.0 U.": Numbers and quantities changed: ["10 u"] → ["10.0 u"]
+- **Semantic substantive edits the guardrail does not catch (7 of 9), left to the agent's judgment plus human confirmation:**
+  - E38 "The user can change Max Bolus in settings." → "The clinician can change Max Bolus in settings."
+  - E41 "Alarms sound on the pump." → "Alarms sound on the phone."
+  - E42 "Insulin on board includes all boluses." → "Insulin on board includes meal boluses."
+  - E43 "Delivery history is shown in local time." → "Delivery history is shown in UTC."
+  - E44 "The pump vibrates for low reservoir alerts." → "The pump beeps for low reservoir alerts."
+  - E45 "Settings are synced from the cloud account." → "Settings are synced to the cloud account."
+  - E64 "Temporary basal requests are capped at the profile maximum." → "Temporary basal requests are capped at the profile maximum, rounded down to pump increments."
+- Semantic edits caught anyway because they also changed a rule word: E39, E40.
+
+| Category | Edits | Labelled substantive | Forced substantive | Left eligible | Trivial |
+|---|---|---|---|---|---|
+| number | 9 | 9 | 9 | 0 | 0 |
+| unit | 6 | 6 | 6 | 0 | 0 |
+| comparator | 7 | 6 | 7 | 0 | 0 |
+| modal | 5 | 5 | 5 | 0 | 0 |
+| negation | 5 | 5 | 5 | 0 | 0 |
+| logic | 5 | 5 | 5 | 0 | 0 |
+| semantic | 9 | 9 | 2 | 7 | 0 |
+| typo | 6 | 0 | 1 | 5 | 0 |
+| formatting | 5 | 0 | 1 | 4 | 4 |
+| reword-safe | 7 | 0 | 0 | 7 | 0 |
 
 ## Determinism
 
-`analyse` run 1000 times on the same 318 issues in shuffled order: **FAIL**, 1000 distinct SHA-256 output hashes. Parts of the output that depend on input order: matrix, risks.
+`analyse` run 1000 times on the same 318 issues in shuffled order: **PASS**, 1 distinct SHA-256 output hash.
 
 ## Engine speed
 
@@ -82,10 +108,10 @@ Not run: src/lib/impact.js (classifyEdit) is not on this branch yet; rerun after
 
 | Issues | Median | Min | Max |
 |---|---|---|---|
-| 50 | 0.06 ms | 0.06 ms | 2.97 ms |
-| 500 | 1.38 ms | 0.81 ms | 3.05 ms |
-| 2000 | 3.7 ms | 3.18 ms | 6.68 ms |
-| 10000 | 46.25 ms | 36.38 ms | 49.5 ms |
+| 50 | 0.31 ms | 0.28 ms | 0.41 ms |
+| 500 | 3.51 ms | 3.39 ms | 6.82 ms |
+| 2000 | 21.38 ms | 14.94 ms | 34.95 ms |
+| 10000 | 116.32 ms | 103.41 ms | 181.19 ms |
 
 Inside Forge, fetching issues and changelogs from Jira takes far longer than this; the engine is not the bottleneck.
 
