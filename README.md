@@ -18,6 +18,7 @@
 </p>
 
 <p align="center">
+  <a href="https://youtu.be/aqCP5LlrxWc">▶️ Video</a> ·
   <a href="#-demo">Demo</a> ·
   <a href="#-the-problem">Problem</a> ·
   <a href="#-what-traceguard-does">What it does</a> ·
@@ -32,10 +33,10 @@
 ## 🎬 Demo
 
 <p align="center">
-  <img src="docs/assets/video-thumbnail.png" alt="TraceGuard demo video" width="720">
+  <a href="https://youtu.be/aqCP5LlrxWc"><img src="docs/assets/video-thumbnail.png" alt="Watch the TraceGuard demo video on YouTube" width="720"></a>
 </p>
 
-**Demo video (4:28):** _YouTube link coming soon._ <!-- replace with the public YouTube URL once uploaded -->
+**▶️ Watch the demo video (4:28): https://youtu.be/aqCP5LlrxWc**
 
 | | |
 |---|---|
@@ -43,6 +44,7 @@
 | **Bonus entries** | Best Agents · Best app with Atlassian MCP |
 | **Built with** | Forge, Rovo agent + actions + skill, `rovo:mcp`, Jira, Confluence, UI Kit, Forge KVS, Jira entity properties, Node.js 22 |
 | **Installation link** | See the Devpost entry (Developer Console → TraceGuard → Distribution) |
+| **Demo video** | [youtu.be/aqCP5LlrxWc](https://youtu.be/aqCP5LlrxWc) |
 | **Judge walkthrough** | [TESTING.md](TESTING.md) (about 15 minutes) |
 
 ---
@@ -243,7 +245,7 @@ The simulation rates are our own assumptions; read the caveats before quoting.
 
 ## 🧪 Try it (judges start here)
 
-You need an Atlassian Cloud site with Jira and Confluence, Rovo active (developer sites include it) and admin rights. The demo project is fictional and **not for medical use**. Full steps: [TESTING.md](TESTING.md).
+Watch the [4-minute demo](https://youtu.be/aqCP5LlrxWc) first if you like. You need an Atlassian Cloud site with Jira and Confluence, Rovo active (developer sites include it) and admin rights. The demo project is fictional and **not for medical use**. Full steps: [TESTING.md](TESTING.md).
 
 1. Open the installation link from the Devpost entry, choose your site, and install for **Jira and Confluence**.
 2. Jira → Settings → Apps → **TraceGuard setup** → **Load demo data** (about 60 s). This creates project IPUMP (22 requirements, 20 tests, 10 risks) and the Confluence evidence space IPUMP.
