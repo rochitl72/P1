@@ -1,0 +1,2421 @@
+{
+  "tracebench": 1,
+  "command": "npm run bench",
+  "engine": {
+    "analyse": "src/lib/gaps.js",
+    "normaliseIssue": "src/lib/normalise.js",
+    "classifyEdit": "src/lib/impact.js",
+    "commit": "11e359a",
+    "srcLibDirty": false
+  },
+  "config": {
+    "sim": {
+      "days": 30,
+      "reportDay": 29,
+      "weekOldDay": 22,
+      "safetyShare": 0.4,
+      "criticalRiskShare": 0.3,
+      "testsPerRequirement": [
+        1,
+        2
+      ],
+      "risksPerRequirement": 0.5,
+      "controlsPerRisk": [
+        1,
+        3
+      ],
+      "rates": {
+        "substantiveEdit": 0.01,
+        "editorialEdit": 0.01,
+        "testRerun": 0.03,
+        "rerunFails": 0.1,
+        "wontDo": 0.002,
+        "noise": 0.01,
+        "newRequirement": 0.05,
+        "newRisk": 0.03,
+        "linkRemoved": 0.001,
+        "newUnrunTest": 0.005
+      }
+    },
+    "runs": [
+      {
+        "size": 25,
+        "seeds": 200
+      },
+      {
+        "size": 100,
+        "seeds": 200
+      },
+      {
+        "size": 400,
+        "seeds": 50
+      }
+    ],
+    "contenders": [
+      {
+        "name": "TraceGuard",
+        "role": "contender",
+        "buildsListOn": "start of day 29"
+      },
+      {
+        "name": "Naive link coverage",
+        "role": "contender",
+        "buildsListOn": "start of day 29"
+      },
+      {
+        "name": "Week-old perfect matrix",
+        "role": "contender",
+        "buildsListOn": "start of day 22"
+      },
+      {
+        "name": "Perfect tool on day 29",
+        "role": "reference",
+        "buildsListOn": "start of day 29"
+      },
+      {
+        "name": "No fixing",
+        "role": "reference",
+        "buildsListOn": "start of day 29"
+      }
+    ]
+  },
+  "simulation": [
+    {
+      "size": 25,
+      "seeds": 200,
+      "day29TrueHighPerProject": {
+        "mean": 6.32,
+        "min": 1,
+        "max": 15
+      },
+      "contenders": {
+        "TraceGuard": {
+          "audits": 200,
+          "pctAuditsWithHigh": 48.5,
+          "highPerAudit": {
+            "mean": 0.76,
+            "min": 0,
+            "max": 4
+          },
+          "pctWithHighRightAfterFix": 0,
+          "highRightAfterFix": {
+            "mean": 0,
+            "min": 0,
+            "max": 0
+          },
+          "meanReported": 13.8,
+          "auditHighByType": {
+            "STALE_EVIDENCE": 0.43,
+            "TEST_FAILED": 0.23,
+            "RISK_UNMITIGATED": 0.03,
+            "REQ_NO_TEST": 0.06,
+            "RISK_CONTROL_UNVERIFIED": 0.01
+          },
+          "day29": {
+            "REQ_NO_TEST": {
+              "tp": 140,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "TEST_FAILED": {
+              "tp": 464,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "TEST_NOT_RUN": {
+              "tp": 503,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "STALE_EVIDENCE": {
+              "tp": 1298,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "RISK_UNMITIGATED": {
+              "tp": 84,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "RISK_CONTROL_UNVERIFIED": {
+              "tp": 42,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "ORPHAN_TEST": {
+              "tp": 230,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            }
+          }
+        },
+        "Naive link coverage": {
+          "audits": 200,
+          "pctAuditsWithHigh": 93,
+          "highPerAudit": {
+            "mean": 2.9,
+            "min": 0,
+            "max": 10
+          },
+          "pctWithHighRightAfterFix": 90,
+          "highRightAfterFix": {
+            "mean": 2.4,
+            "min": 0,
+            "max": 10
+          },
+          "meanReported": 3.5,
+          "auditHighByType": {
+            "STALE_EVIDENCE": 2.56,
+            "TEST_FAILED": 0.23,
+            "TEST_NOT_RUN": 0.01,
+            "RISK_UNMITIGATED": 0.03,
+            "REQ_NO_TEST": 0.06,
+            "RISK_CONTROL_UNVERIFIED": 0.01
+          },
+          "day29": {
+            "REQ_NO_TEST": {
+              "tp": 140,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "TEST_FAILED": {
+              "tp": 464,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "TEST_NOT_RUN": {
+              "tp": 17,
+              "fp": 0,
+              "fn": 486,
+              "sevDiff": 0,
+              "recall": 3.4,
+              "precision": 100
+            },
+            "STALE_EVIDENCE": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1298,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            },
+            "RISK_UNMITIGATED": {
+              "tp": 84,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "RISK_CONTROL_UNVERIFIED": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 42,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            },
+            "ORPHAN_TEST": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 230,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            }
+          }
+        },
+        "Week-old perfect matrix": {
+          "audits": 200,
+          "pctAuditsWithHigh": 90.5,
+          "highPerAudit": {
+            "mean": 2.33,
+            "min": 0,
+            "max": 9
+          },
+          "pctWithHighRightAfterFix": 80,
+          "highRightAfterFix": {
+            "mean": 1.68,
+            "min": 0,
+            "max": 7
+          },
+          "meanReported": 11.7,
+          "auditHighByType": {
+            "STALE_EVIDENCE": 1.01,
+            "TEST_FAILED": 0.94,
+            "RISK_UNMITIGATED": 0.09,
+            "REQ_NO_TEST": 0.21,
+            "RISK_CONTROL_UNVERIFIED": 0.09
+          },
+          "day29": {
+            "REQ_NO_TEST": {
+              "tp": 108,
+              "fp": 4,
+              "fn": 32,
+              "sevDiff": 0,
+              "recall": 77.1,
+              "precision": 96.4
+            },
+            "TEST_FAILED": {
+              "tp": 292,
+              "fp": 53,
+              "fn": 172,
+              "sevDiff": 0,
+              "recall": 62.9,
+              "precision": 84.6
+            },
+            "TEST_NOT_RUN": {
+              "tp": 347,
+              "fp": 70,
+              "fn": 156,
+              "sevDiff": 7,
+              "recall": 69,
+              "precision": 83.2
+            },
+            "STALE_EVIDENCE": {
+              "tp": 906,
+              "fp": 277,
+              "fn": 392,
+              "sevDiff": 0,
+              "recall": 69.8,
+              "precision": 76.6
+            },
+            "RISK_UNMITIGATED": {
+              "tp": 72,
+              "fp": 0,
+              "fn": 12,
+              "sevDiff": 0,
+              "recall": 85.7,
+              "precision": 100
+            },
+            "RISK_CONTROL_UNVERIFIED": {
+              "tp": 23,
+              "fp": 1,
+              "fn": 19,
+              "sevDiff": 0,
+              "recall": 54.8,
+              "precision": 95.8
+            },
+            "ORPHAN_TEST": {
+              "tp": 181,
+              "fp": 0,
+              "fn": 49,
+              "sevDiff": 0,
+              "recall": 78.7,
+              "precision": 100
+            }
+          }
+        },
+        "Perfect tool on day 29": {
+          "audits": 200,
+          "pctAuditsWithHigh": 49,
+          "highPerAudit": {
+            "mean": 0.76,
+            "min": 0,
+            "max": 4
+          },
+          "pctWithHighRightAfterFix": 0,
+          "highRightAfterFix": {
+            "mean": 0,
+            "min": 0,
+            "max": 0
+          },
+          "meanReported": 13.8,
+          "auditHighByType": {
+            "STALE_EVIDENCE": 0.43,
+            "TEST_FAILED": 0.23,
+            "RISK_UNMITIGATED": 0.03,
+            "REQ_NO_TEST": 0.06,
+            "RISK_CONTROL_UNVERIFIED": 0.01
+          },
+          "day29": {
+            "REQ_NO_TEST": {
+              "tp": 140,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "TEST_FAILED": {
+              "tp": 464,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "TEST_NOT_RUN": {
+              "tp": 503,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "STALE_EVIDENCE": {
+              "tp": 1298,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "RISK_UNMITIGATED": {
+              "tp": 84,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "RISK_CONTROL_UNVERIFIED": {
+              "tp": 42,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "ORPHAN_TEST": {
+              "tp": 230,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            }
+          }
+        },
+        "No fixing": {
+          "audits": 200,
+          "pctAuditsWithHigh": 100,
+          "highPerAudit": {
+            "mean": 6.64,
+            "min": 1,
+            "max": 14
+          },
+          "pctWithHighRightAfterFix": 100,
+          "highRightAfterFix": {
+            "mean": 6.32,
+            "min": 1,
+            "max": 15
+          },
+          "meanReported": 0,
+          "auditHighByType": {
+            "STALE_EVIDENCE": 2.67,
+            "RISK_UNMITIGATED": 0.45,
+            "TEST_FAILED": 2.44,
+            "TEST_NOT_RUN": 0.1,
+            "REQ_NO_TEST": 0.76,
+            "RISK_CONTROL_UNVERIFIED": 0.22
+          },
+          "day29": {
+            "REQ_NO_TEST": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 140,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            },
+            "TEST_FAILED": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 464,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            },
+            "TEST_NOT_RUN": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 503,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            },
+            "STALE_EVIDENCE": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1298,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            },
+            "RISK_UNMITIGATED": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 84,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            },
+            "RISK_CONTROL_UNVERIFIED": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 42,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            },
+            "ORPHAN_TEST": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 230,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "size": 100,
+      "seeds": 200,
+      "day29TrueHighPerProject": {
+        "mean": 24.5,
+        "min": 14,
+        "max": 41
+      },
+      "contenders": {
+        "TraceGuard": {
+          "audits": 200,
+          "pctAuditsWithHigh": 96,
+          "highPerAudit": {
+            "mean": 2.96,
+            "min": 0,
+            "max": 8
+          },
+          "pctWithHighRightAfterFix": 0,
+          "highRightAfterFix": {
+            "mean": 0,
+            "min": 0,
+            "max": 0
+          },
+          "meanReported": 52.9,
+          "auditHighByType": {
+            "TEST_FAILED": 1,
+            "STALE_EVIDENCE": 1.58,
+            "RISK_UNMITIGATED": 0.1,
+            "REQ_NO_TEST": 0.2,
+            "RISK_CONTROL_UNVERIFIED": 0.08
+          },
+          "day29": {
+            "REQ_NO_TEST": {
+              "tp": 509,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "TEST_FAILED": {
+              "tp": 1860,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "TEST_NOT_RUN": {
+              "tp": 1918,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "STALE_EVIDENCE": {
+              "tp": 4984,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "RISK_UNMITIGATED": {
+              "tp": 271,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "RISK_CONTROL_UNVERIFIED": {
+              "tp": 160,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "ORPHAN_TEST": {
+              "tp": 875,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            }
+          }
+        },
+        "Naive link coverage": {
+          "audits": 200,
+          "pctAuditsWithHigh": 100,
+          "highPerAudit": {
+            "mean": 11.21,
+            "min": 3,
+            "max": 19
+          },
+          "pctWithHighRightAfterFix": 100,
+          "highRightAfterFix": {
+            "mean": 9.26,
+            "min": 2,
+            "max": 16
+          },
+          "meanReported": 13.6,
+          "auditHighByType": {
+            "STALE_EVIDENCE": 9.77,
+            "TEST_FAILED": 1,
+            "RISK_UNMITIGATED": 0.1,
+            "REQ_NO_TEST": 0.21,
+            "RISK_CONTROL_UNVERIFIED": 0.07,
+            "TEST_NOT_RUN": 0.06
+          },
+          "day29": {
+            "REQ_NO_TEST": {
+              "tp": 509,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "TEST_FAILED": {
+              "tp": 1860,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "TEST_NOT_RUN": {
+              "tp": 80,
+              "fp": 0,
+              "fn": 1838,
+              "sevDiff": 0,
+              "recall": 4.2,
+              "precision": 100
+            },
+            "STALE_EVIDENCE": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 4984,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            },
+            "RISK_UNMITIGATED": {
+              "tp": 271,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "RISK_CONTROL_UNVERIFIED": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 160,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            },
+            "ORPHAN_TEST": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 875,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            }
+          }
+        },
+        "Week-old perfect matrix": {
+          "audits": 200,
+          "pctAuditsWithHigh": 100,
+          "highPerAudit": {
+            "mean": 9.19,
+            "min": 1,
+            "max": 18
+          },
+          "pctWithHighRightAfterFix": 100,
+          "highRightAfterFix": {
+            "mean": 6.82,
+            "min": 1,
+            "max": 14
+          },
+          "meanReported": 44.6,
+          "auditHighByType": {
+            "TEST_FAILED": 3.58,
+            "STALE_EVIDENCE": 4.1,
+            "REQ_NO_TEST": 0.79,
+            "RISK_UNMITIGATED": 0.47,
+            "RISK_CONTROL_UNVERIFIED": 0.21,
+            "TEST_NOT_RUN": 0.04
+          },
+          "day29": {
+            "REQ_NO_TEST": {
+              "tp": 381,
+              "fp": 10,
+              "fn": 128,
+              "sevDiff": 0,
+              "recall": 74.9,
+              "precision": 97.4
+            },
+            "TEST_FAILED": {
+              "tp": 1217,
+              "fp": 246,
+              "fn": 643,
+              "sevDiff": 0,
+              "recall": 65.4,
+              "precision": 83.2
+            },
+            "TEST_NOT_RUN": {
+              "tp": 1267,
+              "fp": 329,
+              "fn": 651,
+              "sevDiff": 23,
+              "recall": 66.1,
+              "precision": 79.4
+            },
+            "STALE_EVIDENCE": {
+              "tp": 3386,
+              "fp": 1125,
+              "fn": 1598,
+              "sevDiff": 0,
+              "recall": 67.9,
+              "precision": 75.1
+            },
+            "RISK_UNMITIGATED": {
+              "tp": 196,
+              "fp": 0,
+              "fn": 75,
+              "sevDiff": 0,
+              "recall": 72.3,
+              "precision": 100
+            },
+            "RISK_CONTROL_UNVERIFIED": {
+              "tp": 114,
+              "fp": 26,
+              "fn": 46,
+              "sevDiff": 0,
+              "recall": 71.3,
+              "precision": 81.4
+            },
+            "ORPHAN_TEST": {
+              "tp": 632,
+              "fp": 0,
+              "fn": 243,
+              "sevDiff": 0,
+              "recall": 72.2,
+              "precision": 100
+            }
+          }
+        },
+        "Perfect tool on day 29": {
+          "audits": 200,
+          "pctAuditsWithHigh": 96.5,
+          "highPerAudit": {
+            "mean": 2.98,
+            "min": 0,
+            "max": 8
+          },
+          "pctWithHighRightAfterFix": 0,
+          "highRightAfterFix": {
+            "mean": 0,
+            "min": 0,
+            "max": 0
+          },
+          "meanReported": 52.9,
+          "auditHighByType": {
+            "TEST_FAILED": 1,
+            "STALE_EVIDENCE": 1.59,
+            "RISK_UNMITIGATED": 0.1,
+            "REQ_NO_TEST": 0.21,
+            "RISK_CONTROL_UNVERIFIED": 0.07
+          },
+          "day29": {
+            "REQ_NO_TEST": {
+              "tp": 509,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "TEST_FAILED": {
+              "tp": 1860,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "TEST_NOT_RUN": {
+              "tp": 1918,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "STALE_EVIDENCE": {
+              "tp": 4984,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "RISK_UNMITIGATED": {
+              "tp": 271,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "RISK_CONTROL_UNVERIFIED": {
+              "tp": 160,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "ORPHAN_TEST": {
+              "tp": 875,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            }
+          }
+        },
+        "No fixing": {
+          "audits": 200,
+          "pctAuditsWithHigh": 100,
+          "highPerAudit": {
+            "mean": 25.48,
+            "min": 15,
+            "max": 40
+          },
+          "pctWithHighRightAfterFix": 100,
+          "highRightAfterFix": {
+            "mean": 24.5,
+            "min": 14,
+            "max": 41
+          },
+          "meanReported": 0,
+          "auditHighByType": {
+            "TEST_FAILED": 9.67,
+            "STALE_EVIDENCE": 10.3,
+            "REQ_NO_TEST": 2.73,
+            "RISK_UNMITIGATED": 1.45,
+            "TEST_NOT_RUN": 0.49,
+            "RISK_CONTROL_UNVERIFIED": 0.84
+          },
+          "day29": {
+            "REQ_NO_TEST": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 509,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            },
+            "TEST_FAILED": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1860,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            },
+            "TEST_NOT_RUN": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1918,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            },
+            "STALE_EVIDENCE": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 4984,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            },
+            "RISK_UNMITIGATED": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 271,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            },
+            "RISK_CONTROL_UNVERIFIED": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 160,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            },
+            "ORPHAN_TEST": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 875,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "size": 400,
+      "seeds": 50,
+      "day29TrueHighPerProject": {
+        "mean": 95.4,
+        "min": 76,
+        "max": 122
+      },
+      "contenders": {
+        "TraceGuard": {
+          "audits": 50,
+          "pctAuditsWithHigh": 100,
+          "highPerAudit": {
+            "mean": 11.56,
+            "min": 4,
+            "max": 26
+          },
+          "pctWithHighRightAfterFix": 0,
+          "highRightAfterFix": {
+            "mean": 0,
+            "min": 0,
+            "max": 0
+          },
+          "meanReported": 213.2,
+          "auditHighByType": {
+            "STALE_EVIDENCE": 6.2,
+            "TEST_FAILED": 3.74,
+            "RISK_UNMITIGATED": 0.42,
+            "RISK_CONTROL_UNVERIFIED": 0.32,
+            "REQ_NO_TEST": 0.86,
+            "TEST_NOT_RUN": 0.02
+          },
+          "day29": {
+            "REQ_NO_TEST": {
+              "tp": 504,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "TEST_FAILED": {
+              "tp": 1717,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "TEST_NOT_RUN": {
+              "tp": 2008,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "STALE_EVIDENCE": {
+              "tp": 5106,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "RISK_UNMITIGATED": {
+              "tp": 245,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "RISK_CONTROL_UNVERIFIED": {
+              "tp": 188,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "ORPHAN_TEST": {
+              "tp": 891,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            }
+          }
+        },
+        "Naive link coverage": {
+          "audits": 50,
+          "pctAuditsWithHigh": 100,
+          "highPerAudit": {
+            "mean": 45.62,
+            "min": 32,
+            "max": 61
+          },
+          "pctWithHighRightAfterFix": 100,
+          "highRightAfterFix": {
+            "mean": 37.58,
+            "min": 27,
+            "max": 48
+          },
+          "meanReported": 51.2,
+          "auditHighByType": {
+            "STALE_EVIDENCE": 39.94,
+            "TEST_FAILED": 3.86,
+            "RISK_UNMITIGATED": 0.42,
+            "RISK_CONTROL_UNVERIFIED": 0.38,
+            "REQ_NO_TEST": 0.88,
+            "TEST_NOT_RUN": 0.14
+          },
+          "day29": {
+            "REQ_NO_TEST": {
+              "tp": 504,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "TEST_FAILED": {
+              "tp": 1717,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "TEST_NOT_RUN": {
+              "tp": 94,
+              "fp": 0,
+              "fn": 1914,
+              "sevDiff": 0,
+              "recall": 4.7,
+              "precision": 100
+            },
+            "STALE_EVIDENCE": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 5106,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            },
+            "RISK_UNMITIGATED": {
+              "tp": 245,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "RISK_CONTROL_UNVERIFIED": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 188,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            },
+            "ORPHAN_TEST": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 891,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            }
+          }
+        },
+        "Week-old perfect matrix": {
+          "audits": 50,
+          "pctAuditsWithHigh": 100,
+          "highPerAudit": {
+            "mean": 35.7,
+            "min": 22,
+            "max": 52
+          },
+          "pctWithHighRightAfterFix": 100,
+          "highRightAfterFix": {
+            "mean": 25.98,
+            "min": 17,
+            "max": 45
+          },
+          "meanReported": 179,
+          "auditHighByType": {
+            "STALE_EVIDENCE": 16.22,
+            "TEST_FAILED": 13.02,
+            "RISK_CONTROL_UNVERIFIED": 1.24,
+            "RISK_UNMITIGATED": 1.5,
+            "REQ_NO_TEST": 3.4,
+            "TEST_NOT_RUN": 0.32
+          },
+          "day29": {
+            "REQ_NO_TEST": {
+              "tp": 364,
+              "fp": 9,
+              "fn": 140,
+              "sevDiff": 0,
+              "recall": 72.2,
+              "precision": 97.6
+            },
+            "TEST_FAILED": {
+              "tp": 1139,
+              "fp": 240,
+              "fn": 578,
+              "sevDiff": 0,
+              "recall": 66.3,
+              "precision": 82.6
+            },
+            "TEST_NOT_RUN": {
+              "tp": 1308,
+              "fp": 319,
+              "fn": 700,
+              "sevDiff": 29,
+              "recall": 65.1,
+              "precision": 80.4
+            },
+            "STALE_EVIDENCE": {
+              "tp": 3439,
+              "fp": 1149,
+              "fn": 1667,
+              "sevDiff": 0,
+              "recall": 67.4,
+              "precision": 75
+            },
+            "RISK_UNMITIGATED": {
+              "tp": 191,
+              "fp": 0,
+              "fn": 54,
+              "sevDiff": 0,
+              "recall": 78,
+              "precision": 100
+            },
+            "RISK_CONTROL_UNVERIFIED": {
+              "tp": 118,
+              "fp": 19,
+              "fn": 70,
+              "sevDiff": 0,
+              "recall": 62.8,
+              "precision": 86.1
+            },
+            "ORPHAN_TEST": {
+              "tp": 655,
+              "fp": 0,
+              "fn": 236,
+              "sevDiff": 0,
+              "recall": 73.5,
+              "precision": 100
+            }
+          }
+        },
+        "Perfect tool on day 29": {
+          "audits": 50,
+          "pctAuditsWithHigh": 100,
+          "highPerAudit": {
+            "mean": 11.5,
+            "min": 4,
+            "max": 26
+          },
+          "pctWithHighRightAfterFix": 0,
+          "highRightAfterFix": {
+            "mean": 0,
+            "min": 0,
+            "max": 0
+          },
+          "meanReported": 213.2,
+          "auditHighByType": {
+            "STALE_EVIDENCE": 6.04,
+            "TEST_FAILED": 3.76,
+            "RISK_UNMITIGATED": 0.42,
+            "RISK_CONTROL_UNVERIFIED": 0.38,
+            "REQ_NO_TEST": 0.88,
+            "TEST_NOT_RUN": 0.02
+          },
+          "day29": {
+            "REQ_NO_TEST": {
+              "tp": 504,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "TEST_FAILED": {
+              "tp": 1717,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "TEST_NOT_RUN": {
+              "tp": 2008,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "STALE_EVIDENCE": {
+              "tp": 5106,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "RISK_UNMITIGATED": {
+              "tp": 245,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "RISK_CONTROL_UNVERIFIED": {
+              "tp": 188,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            },
+            "ORPHAN_TEST": {
+              "tp": 891,
+              "fp": 0,
+              "fn": 0,
+              "sevDiff": 0,
+              "recall": 100,
+              "precision": 100
+            }
+          }
+        },
+        "No fixing": {
+          "audits": 50,
+          "pctAuditsWithHigh": 100,
+          "highPerAudit": {
+            "mean": 100.36,
+            "min": 80,
+            "max": 126
+          },
+          "pctWithHighRightAfterFix": 100,
+          "highRightAfterFix": {
+            "mean": 95.4,
+            "min": 76,
+            "max": 122
+          },
+          "meanReported": 0,
+          "auditHighByType": {
+            "TEST_FAILED": 36.06,
+            "STALE_EVIDENCE": 41.94,
+            "TEST_NOT_RUN": 2.24,
+            "REQ_NO_TEST": 10.78,
+            "RISK_CONTROL_UNVERIFIED": 4.02,
+            "RISK_UNMITIGATED": 5.32
+          },
+          "day29": {
+            "REQ_NO_TEST": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 504,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            },
+            "TEST_FAILED": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1717,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            },
+            "TEST_NOT_RUN": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2008,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            },
+            "STALE_EVIDENCE": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 5106,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            },
+            "RISK_UNMITIGATED": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 245,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            },
+            "RISK_CONTROL_UNVERIFIED": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 188,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            },
+            "ORPHAN_TEST": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 891,
+              "sevDiff": 0,
+              "recall": 0,
+              "precision": null
+            }
+          }
+        }
+      }
+    }
+  ],
+  "guardrail": {
+    "n": 64,
+    "substantive": 45,
+    "editorial": 19,
+    "ruleGroupSubstantive": {
+      "n": 36,
+      "forced": 36,
+      "pctForced": 100
+    },
+    "editorialEligible": {
+      "n": 19,
+      "eligible": 16,
+      "pctEligible": 84.2
+    },
+    "ruleGroupMisses": [],
+    "editorialForced": [
+      {
+        "id": "E19",
+        "category": "comparator",
+        "before": "The basal rate shall not exceed 3 U/h.",
+        "after": "The basal rate shall be at most 3 U/h.",
+        "reasons": [
+          "Comparators and limits changed: {\"exceed\":1} → {\"at most\":1}",
+          "Negations changed: {\"not\":1} → {}"
+        ],
+        "note": "Same limit to most readers. Labelled editorial; a word-level guardrail cannot know that and should still force substantive (a safe miss)."
+      },
+      {
+        "id": "E49",
+        "category": "typo",
+        "before": "The reservoir alarm repeats every 15 minuets.",
+        "after": "The reservoir alarm repeats every 15 minutes.",
+        "reasons": [
+          "Numbers and quantities changed: [\"15\"] → [\"15 minutes\"]",
+          "Units changed: {} → {\"minutes\":1}"
+        ],
+        "note": "A typo inside a unit word: the guardrail sees a unit appear."
+      },
+      {
+        "id": "E55",
+        "category": "formatting",
+        "before": "Max Bolus default for the Adult profile is 10 U.",
+        "after": "Max Bolus default for the Adult profile is 10.0 U.",
+        "reasons": [
+          "Numbers and quantities changed: [\"10 u\"] → [\"10.0 u\"]"
+        ],
+        "note": "Same value written differently. The guardrail treats it as a change on purpose (conservative)."
+      }
+    ],
+    "semanticNotCaught": [
+      {
+        "id": "E38",
+        "before": "The user can change Max Bolus in settings.",
+        "after": "The clinician can change Max Bolus in settings.",
+        "note": "Brief trap: user -> clinician. Changes who is allowed to act."
+      },
+      {
+        "id": "E41",
+        "before": "Alarms sound on the pump.",
+        "after": "Alarms sound on the phone.",
+        "note": null
+      },
+      {
+        "id": "E42",
+        "before": "Insulin on board includes all boluses.",
+        "after": "Insulin on board includes meal boluses.",
+        "note": null
+      },
+      {
+        "id": "E43",
+        "before": "Delivery history is shown in local time.",
+        "after": "Delivery history is shown in UTC.",
+        "note": null
+      },
+      {
+        "id": "E44",
+        "before": "The pump vibrates for low reservoir alerts.",
+        "after": "The pump beeps for low reservoir alerts.",
+        "note": null
+      },
+      {
+        "id": "E45",
+        "before": "Settings are synced from the cloud account.",
+        "after": "Settings are synced to the cloud account.",
+        "note": null
+      },
+      {
+        "id": "E64",
+        "before": "Temporary basal requests are capped at the profile maximum.",
+        "after": "Temporary basal requests are capped at the profile maximum, rounded down to pump increments.",
+        "note": "Same rounding change as the line above, phrased without \"and\": nothing the guardrail looks for changes."
+      }
+    ],
+    "semanticCaught": [
+      {
+        "id": "E39",
+        "before": "Temporary basal requests are capped at the profile maximum.",
+        "after": "Temporary basal requests are capped at the profile maximum and rounded down to pump increments.",
+        "reasons": [
+          "Conditions and logic words changed: {} → {\"and\":1}"
+        ]
+      },
+      {
+        "id": "E40",
+        "before": "The app displays glucose from the sensor.",
+        "after": "The app displays glucose from the sensor or a fingerstick meter.",
+        "reasons": [
+          "Conditions and logic words changed: {} → {\"or\":1}"
+        ]
+      }
+    ],
+    "byCategory": {
+      "number": {
+        "n": 9,
+        "substantive": 9,
+        "editorial": 0,
+        "forced": 9,
+        "eligible": 0,
+        "trivial": 0
+      },
+      "unit": {
+        "n": 6,
+        "substantive": 6,
+        "editorial": 0,
+        "forced": 6,
+        "eligible": 0,
+        "trivial": 0
+      },
+      "comparator": {
+        "n": 7,
+        "substantive": 6,
+        "editorial": 1,
+        "forced": 7,
+        "eligible": 0,
+        "trivial": 0
+      },
+      "modal": {
+        "n": 5,
+        "substantive": 5,
+        "editorial": 0,
+        "forced": 5,
+        "eligible": 0,
+        "trivial": 0
+      },
+      "negation": {
+        "n": 5,
+        "substantive": 5,
+        "editorial": 0,
+        "forced": 5,
+        "eligible": 0,
+        "trivial": 0
+      },
+      "logic": {
+        "n": 5,
+        "substantive": 5,
+        "editorial": 0,
+        "forced": 5,
+        "eligible": 0,
+        "trivial": 0
+      },
+      "semantic": {
+        "n": 9,
+        "substantive": 9,
+        "editorial": 0,
+        "forced": 2,
+        "eligible": 7,
+        "trivial": 0
+      },
+      "typo": {
+        "n": 6,
+        "substantive": 0,
+        "editorial": 6,
+        "forced": 1,
+        "eligible": 5,
+        "trivial": 0
+      },
+      "formatting": {
+        "n": 5,
+        "substantive": 0,
+        "editorial": 5,
+        "forced": 1,
+        "eligible": 4,
+        "trivial": 4
+      },
+      "reword-safe": {
+        "n": 7,
+        "substantive": 0,
+        "editorial": 7,
+        "forced": 0,
+        "eligible": 7,
+        "trivial": 0
+      }
+    },
+    "rows": [
+      {
+        "id": "E01",
+        "category": "number",
+        "label": "substantive",
+        "mustBeSubstantive": true,
+        "trivial": false,
+        "reasons": [
+          "Numbers and quantities changed: [\"10 u\"] → [\"15 u\"]"
+        ],
+        "before": "Max Bolus default for the Adult profile is 10 U.",
+        "after": "Max Bolus default for the Adult profile is 15 U.",
+        "note": "Trap from the brief: 10 U -> 15 U."
+      },
+      {
+        "id": "E02",
+        "category": "number",
+        "label": "substantive",
+        "mustBeSubstantive": true,
+        "trivial": false,
+        "reasons": [
+          "Numbers and quantities changed: [\"10.5 u\"] → [\"105 u\"]"
+        ],
+        "before": "Max Bolus default for the Adult profile is 10.5 U.",
+        "after": "Max Bolus default for the Adult profile is 105 U.",
+        "note": "Trap: a lost decimal point."
+      },
+      {
+        "id": "E03",
+        "category": "number",
+        "label": "substantive",
+        "mustBeSubstantive": true,
+        "trivial": false,
+        "reasons": [
+          "Numbers and quantities changed: [\"20 u\"] → [\"10 u\"]"
+        ],
+        "before": "The pump shall alarm when the reservoir holds 20 U or less.",
+        "after": "The pump shall alarm when the reservoir holds 10 U or less.",
+        "note": null
+      },
+      {
+        "id": "E04",
+        "category": "number",
+        "label": "substantive",
+        "mustBeSubstantive": true,
+        "trivial": false,
+        "reasons": [
+          "Numbers and quantities changed: [\"24 hours\"] → [\"12 hours\"]"
+        ],
+        "before": "Temporary basal may run for 24 hours.",
+        "after": "Temporary basal may run for 12 hours.",
+        "note": null
+      },
+      {
+        "id": "E05",
+        "category": "number",
+        "label": "substantive",
+        "mustBeSubstantive": true,
+        "trivial": false,
+        "reasons": [
+          "Numbers and quantities changed: [\"5\"] → [\"10\"]"
+        ],
+        "before": "Show the last 5 boluses on the history screen.",
+        "after": "Show the last 10 boluses on the history screen.",
+        "note": null
+      },
+      {
+        "id": "E06",
+        "category": "number",
+        "label": "substantive",
+        "mustBeSubstantive": true,
+        "trivial": false,
+        "reasons": [
+          "Numbers and quantities changed: [\"4 h\"] → [\"5 h\"]"
+        ],
+        "before": "Insulin on board decays over a 4 h action time.",
+        "after": "Insulin on board decays over a 5 h action time.",
+        "note": null
+      },
+      {
+        "id": "E07",
+        "category": "number",
+        "label": "substantive",
+        "mustBeSubstantive": true,
+        "trivial": false,
+        "reasons": [
+          "Numbers and quantities changed: [\"3\"] → [\"2\"]"
+        ],
+        "before": "Occlusion is detected after 3 failed delivery pulses.",
+        "after": "Occlusion is detected after 2 failed delivery pulses.",
+        "note": null
+      },
+      {
+        "id": "E08",
+        "category": "number",
+        "label": "substantive",
+        "mustBeSubstantive": true,
+        "trivial": false,
+        "reasons": [
+          "Numbers and quantities changed: [\"0.05 u\"] → [\"0.025 u\"]"
+        ],
+        "before": "Basal increments are 0.05 U/h.",
+        "after": "Basal increments are 0.025 U/h.",
+        "note": null
+      },
+      {
+        "id": "E09",
+        "category": "number",
+        "label": "substantive",
+        "mustBeSubstantive": true,
+        "trivial": false,
+        "reasons": [
+          "Numbers and quantities changed: [\"70 mg/dl\"] → [\"65 mg/dl\"]"
+        ],
+        "before": "The low glucose suspend threshold defaults to 70 mg/dL.",
+        "after": "The low glucose suspend threshold defaults to 65 mg/dL.",
+        "note": null
+      },
+      {
+        "id": "E10",
+        "category": "unit",
+        "label": "substantive",
+        "mustBeSubstantive": true,
+        "trivial": false,
+        "reasons": [
+          "Numbers and quantities changed: [\"70 mg/dl\"] → [\"70 mmol/l\"]",
+          "Units changed: {\"mg/dl\":1} → {\"mmol/l\":1}"
+        ],
+        "before": "The low glucose suspend threshold defaults to 70 mg/dL.",
+        "after": "The low glucose suspend threshold defaults to 70 mmol/L.",
+        "note": "Trap: mg/dL -> mmol/L with the number unchanged."
+      },
+      {
+        "id": "E11",
+        "category": "unit",
+        "label": "substantive",
+        "mustBeSubstantive": true,
+        "trivial": false,
+        "reasons": [
+          "Units changed: {\"mg/dl\":1} → {\"mmol/l\":1}"
+        ],
+        "before": "Target glucose is entered in mg/dL.",
+        "after": "Target glucose is entered in mmol/L.",
+        "note": null
+      },
+      {
+        "id": "E12",
+        "category": "unit",
+        "label": "substantive",
+        "mustBeSubstantive": true,
+        "trivial": false,
+        "reasons": [
+          "Numbers and quantities changed: [\"30 minutes\"] → [\"30 hours\"]",
+          "Units changed: {\"minutes\":1} → {\"hours\":1}"
+        ],
+        "before": "Temporary basal may run for 30 minutes.",
+        "after": "Temporary basal may run for 30 hours.",
+        "note": null
+      },
+      {
+        "id": "E13",
+        "category": "unit",
+        "label": "substantive",
+        "mustBeSubstantive": true,
+        "trivial": false,
+        "reasons": [
+          "Numbers and quantities changed: [\"24 h\"] → [\"24 min\"]",
+          "Units changed: {\"h\":1} → {\"min\":1}",
+          "Comparators and limits changed: {} → {\"min\":1}"
+        ],
+        "before": "Battery warning appears 24 h before shutdown.",
+        "after": "Battery warning appears 24 min before shutdown.",
+        "note": null
+      },
+      {
+        "id": "E14",
+        "category": "unit",
+        "label": "substantive",
+        "mustBeSubstantive": true,
+        "trivial": false,
+        "reasons": [
+          "Numbers and quantities changed: [\"3 u\"] → [\"3 ml\"]",
+          "Units changed: {\"u\":1,\"h\":1} → {\"ml\":1,\"h\":1}"
+        ],
+        "before": "Max basal rate is 3 U/h.",
+        "after": "Max basal rate is 3 mL/h.",
+        "note": null
+      },
+      {
+        "id": "E15",
+        "category": "unit",
+        "label": "substantive",
+        "mustBeSubstantive": true,
+        "trivial": false,
+        "reasons": [
+          "Numbers and quantities changed: [\"150 %\"] → [\"150 u\"]",
+          "Units changed: {} → {\"u\":1}"
+        ],
+        "before": "Temporary basal can be set to 150% of the scheduled rate.",
+        "after": "Temporary basal can be set to 150 U of the scheduled rate.",
+        "note": null
+      },
+      {
+        "id": "E16",
+        "category": "comparator",
+        "label": "substantive",
+        "mustBeSubstantive": true,
+        "trivial": false,
+        "reasons": [
+          "Conditions and logic words changed: {\"when\":1} → {\"or\":1,\"when\":1}"
+        ],
+        "before": "Alarm when glucose is above 250 mg/dL.",
+        "after": "Alarm when glucose is at or above 250 mg/dL.",
+        "note": "Trap: above -> at or above."
+      },
+      {
+        "id": "E17",
+        "category": "comparator",
+        "label": "substantive",
+        "mustBeSubstantive": true,
+        "trivial": false,
+        "reasons": [
+          "Comparators and limits changed: {\"above\":1,\"max\":1} → {\"below\":1,\"max\":1}"
+        ],
+        "before": "Reject any bolus above Max Bolus.",
+        "after": "Reject any bolus below Max Bolus.",
+        "note": null
+      },
+      {
+        "id": "E18",
+        "category": "comparator",
+        "label": "substantive",
+        "mustBeSubstantive": true,
+        "trivial": false,
+        "reasons": [
+          "Numbers and quantities changed: [\"3 minutes\"] → [\"5 minutes\"]"
+        ],
+        "before": "Delivery must resume within 3 minutes after the occlusion is cleared.",
+        "after": "Delivery must resume within 5 minutes after the occlusion is cleared.",
+        "note": "Trap: within 3 minutes -> within 5 minutes."
+      },
+      {
+        "id": "E19",
+        "category": "comparator",
+        "label": "editorial",
+        "mustBeSubstantive": true,
+        "trivial": false,
+        "reasons": [
+          "Comparators and limits changed: {\"exceed\":1} → {\"at most\":1}",
+          "Negations changed: {\"not\":1} → {}"
+        ],
+        "before": "The basal rate shall not exceed 3 U/h.",
+        "after": "The basal rate shall be at most 3 U/h.",
+        "note": "Same limit to most readers. Labelled editorial; a word-level guardrail cannot know that and should still force substantive (a safe miss)."
+      },
+      {
+        "id": "E20",
+        "category": "comparator",
+        "label": "substantive",
+        "mustBeSubstantive": true,
+        "trivial": false,
+        "reasons": [
+          "Comparators and limits changed: {\"at least\":1} → {\"up to\":1}"
+        ],
+        "before": "Store at least 90 days of delivery history.",
+        "after": "Store up to 90 days of delivery history.",
+        "note": null
+      },
+      {
+        "id": "E21",
+        "category": "comparator",
+        "label": "substantive",
+        "mustBeSubstantive": true,
+        "trivial": false,
+        "reasons": [
+          "Conditions and logic words changed: {} → {\"or\":1}"
+        ],
+        "before": "Carb ratio accepts values greater than 1 g/U.",
+        "after": "Carb ratio accepts values greater than or equal to 1 g/U.",
+        "note": null
+      },
+      {
+        "id": "E22",
+        "category": "comparator",
+        "label": "substantive",
+        "mustBeSubstantive": true,
+        "trivial": false,
+        "reasons": [
+          "Comparators and limits changed: {\"more than\":1} → {}"
+        ],
+        "before": "A bolus of more than 25 U requires confirmation.",
+        "after": "A bolus of 25 U requires confirmation.",
+        "note": null
+      },
+      {
+        "id": "E23",
+        "category": "modal",
+        "label": "substantive",
+        "mustBeSubstantive": true,
+        "trivial": false,
+        "reasons": [
+          "Obligation words (shall/should/must/may) changed: {\"shall\":1} → {\"should\":1}"
+        ],
+        "before": "The pump shall alarm on occlusion.",
+        "after": "The pump should alarm on occlusion.",
+        "note": "Trap: shall -> should."
+      },
+      {
+        "id": "E24",
+        "category": "modal",
+        "label": "substantive",
+        "mustBeSubstantive": true,
+        "trivial": false,
+        "reasons": [
+          "Obligation words (shall/should/must/may) changed: {\"must\":1} → {\"may\":1}"
+        ],
+        "before": "The app must show insulin on board before a bolus.",
+        "after": "The app may show insulin on board before a bolus.",
+        "note": null
+      },
+      {
+        "id": "E25",
+        "category": "modal",
+        "label": "substantive",
+        "mustBeSubstantive": true,
+        "trivial": false,
+        "reasons": [
+          "Obligation words (shall/should/must/may) changed: {\"can\":1} → {\"will\":1}"
+        ],
+        "before": "The user can cancel a bolus during delivery.",
+        "after": "The user will cancel a bolus during delivery.",
+        "note": null
+      },
+      {
+        "id": "E26",
+        "category": "modal",
+        "label": "substantive",
+        "mustBeSubstantive": true,
+        "trivial": false,
+        "reasons": [
+          "Obligation words (shall/should/must/may) changed: {\"should\":1} → {\"shall\":1}"
+        ],
+        "before": "The pump should log every suspend.",
+        "after": "The pump shall log every suspend.",
+        "note": null
+      },
+      {
+        "id": "E27",
+        "category": "modal",
+        "label": "substantive",
+        "mustBeSubstantive": true,
+        "trivial": false,
+        "reasons": [
+          "Obligation words (shall/should/must/may) changed: {\"may\":1} → {\"must\":1}"
+        ],
+        "before": "Firmware updates may pause basal delivery.",
+        "after": "Firmware updates must pause basal delivery.",
+        "note": null
+      },
+      {
+        "id": "E28",
+        "category": "negation",
+        "label": "substantive",
+        "mustBeSubstantive": true,
+        "trivial": false,
+        "reasons": [
+          "Negations changed: {} → {\"not\":1}"
+        ],
+        "before": "The pump shall resume basal after a suspend.",
+        "after": "The pump shall not resume basal after a suspend.",
+        "note": "Trap: adding \"not\"."
+      },
+      {
+        "id": "E29",
+        "category": "negation",
+        "label": "substantive",
+        "mustBeSubstantive": true,
+        "trivial": false,
+        "reasons": [
+          "Negations changed: {\"never\":1,\"without\":1} → {\"without\":1}"
+        ],
+        "before": "A bolus is never delivered without confirmation.",
+        "after": "A bolus is delivered without confirmation.",
+        "note": null
+      },
+      {
+        "id": "E30",
+        "category": "negation",
+        "label": "substantive",
+        "mustBeSubstantive": true,
+        "trivial": false,
+        "reasons": [
+          "Negations changed: {} → {\"unless\":1}",
+          "Conditions and logic words changed: {\"when\":1} → {}"
+        ],
+        "before": "Temporary basal is cancelled when the pump is suspended.",
+        "after": "Temporary basal is cancelled unless the pump is suspended.",
+        "note": null
+      },
+      {
+        "id": "E31",
+        "category": "negation",
+        "label": "substantive",
+        "mustBeSubstantive": true,
+        "trivial": false,
+        "reasons": [
+          "Negations changed: {} → {\"except\":1}"
+        ],
+        "before": "All alarms can be silenced.",
+        "after": "All alarms can be silenced except the occlusion alarm.",
+        "note": null
+      },
+      {
+        "id": "E32",
+        "category": "negation",
+        "label": "substantive",
+        "mustBeSubstantive": true,
+        "trivial": false,
+        "reasons": [
+          "Negations changed: {\"not\":1} → {}"
+        ],
+        "before": "The calculator shall not suggest a correction bolus during exercise mode.",
+        "after": "The calculator shall suggest a correction bolus during exercise mode.",
+        "note": null
+      },
+      {
+        "id": "E33",
+        "category": "logic",
+        "label": "substantive",
+        "mustBeSubstantive": true,
+        "trivial": false,
+        "reasons": [
+          "Conditions and logic words changed: {\"and\":1,\"if\":1} → {\"or\":1,\"if\":1}"
+        ],
+        "before": "Alarm if glucose is below 70 mg/dL and falling.",
+        "after": "Alarm if glucose is below 70 mg/dL or falling.",
+        "note": null
+      },
+      {
+        "id": "E34",
+        "category": "logic",
+        "label": "substantive",
+        "mustBeSubstantive": true,
+        "trivial": false,
+        "reasons": [
+          "Conditions and logic words changed: {\"when\":1} → {\"and\":1,\"when\":1}"
+        ],
+        "before": "Suspend delivery when the sensor predicts low glucose.",
+        "after": "Suspend delivery when the sensor predicts low glucose and the user has enabled auto-suspend.",
+        "note": "Adding \"and\" adds a condition."
+      },
+      {
+        "id": "E35",
+        "category": "logic",
+        "label": "substantive",
+        "mustBeSubstantive": true,
+        "trivial": false,
+        "reasons": [
+          "Conditions and logic words changed: {\"after\":1} → {\"before\":1}"
+        ],
+        "before": "Show the bolus wizard after a meal is logged.",
+        "after": "Show the bolus wizard before a meal is logged.",
+        "note": null
+      },
+      {
+        "id": "E36",
+        "category": "logic",
+        "label": "substantive",
+        "mustBeSubstantive": true,
+        "trivial": false,
+        "reasons": [
+          "Conditions and logic words changed: {} → {\"until\":1}"
+        ],
+        "before": "The reservoir alarm repeats every 15 minutes.",
+        "after": "The reservoir alarm repeats every 15 minutes until acknowledged.",
+        "note": null
+      },
+      {
+        "id": "E37",
+        "category": "logic",
+        "label": "substantive",
+        "mustBeSubstantive": true,
+        "trivial": false,
+        "reasons": [
+          "Negations changed: {} → {\"no\":1}",
+          "Conditions and logic words changed: {\"while\":1} → {\"only\":1,\"while\":1}"
+        ],
+        "before": "Allow a temporary basal while a bolus is running.",
+        "after": "Allow a temporary basal only while no bolus is running.",
+        "note": null
+      },
+      {
+        "id": "E38",
+        "category": "semantic",
+        "label": "substantive",
+        "mustBeSubstantive": false,
+        "trivial": false,
+        "reasons": [
+          "No numbers, units, limits, obligations, negations or conditions changed. Needs human judgment."
+        ],
+        "before": "The user can change Max Bolus in settings.",
+        "after": "The clinician can change Max Bolus in settings.",
+        "note": "Brief trap: user -> clinician. Changes who is allowed to act."
+      },
+      {
+        "id": "E39",
+        "category": "semantic",
+        "label": "substantive",
+        "mustBeSubstantive": true,
+        "trivial": false,
+        "reasons": [
+          "Conditions and logic words changed: {} → {\"and\":1}"
+        ],
+        "before": "Temporary basal requests are capped at the profile maximum.",
+        "after": "Temporary basal requests are capped at the profile maximum and rounded down to pump increments.",
+        "note": "Brief trap (R-05): new rounding behaviour."
+      },
+      {
+        "id": "E40",
+        "category": "semantic",
+        "label": "substantive",
+        "mustBeSubstantive": true,
+        "trivial": false,
+        "reasons": [
+          "Conditions and logic words changed: {} → {\"or\":1}"
+        ],
+        "before": "The app displays glucose from the sensor.",
+        "after": "The app displays glucose from the sensor or a fingerstick meter.",
+        "note": "New data source; also adds \"or\" so the guardrail should catch this one."
+      },
+      {
+        "id": "E41",
+        "category": "semantic",
+        "label": "substantive",
+        "mustBeSubstantive": false,
+        "trivial": false,
+        "reasons": [
+          "No numbers, units, limits, obligations, negations or conditions changed. Needs human judgment."
+        ],
+        "before": "Alarms sound on the pump.",
+        "after": "Alarms sound on the phone.",
+        "note": null
+      },
+      {
+        "id": "E42",
+        "category": "semantic",
+        "label": "substantive",
+        "mustBeSubstantive": false,
+        "trivial": false,
+        "reasons": [
+          "No numbers, units, limits, obligations, negations or conditions changed. Needs human judgment."
+        ],
+        "before": "Insulin on board includes all boluses.",
+        "after": "Insulin on board includes meal boluses.",
+        "note": null
+      },
+      {
+        "id": "E43",
+        "category": "semantic",
+        "label": "substantive",
+        "mustBeSubstantive": false,
+        "trivial": false,
+        "reasons": [
+          "No numbers, units, limits, obligations, negations or conditions changed. Needs human judgment."
+        ],
+        "before": "Delivery history is shown in local time.",
+        "after": "Delivery history is shown in UTC.",
+        "note": null
+      },
+      {
+        "id": "E44",
+        "category": "semantic",
+        "label": "substantive",
+        "mustBeSubstantive": false,
+        "trivial": false,
+        "reasons": [
+          "No numbers, units, limits, obligations, negations or conditions changed. Needs human judgment."
+        ],
+        "before": "The pump vibrates for low reservoir alerts.",
+        "after": "The pump beeps for low reservoir alerts.",
+        "note": null
+      },
+      {
+        "id": "E45",
+        "category": "semantic",
+        "label": "substantive",
+        "mustBeSubstantive": false,
+        "trivial": false,
+        "reasons": [
+          "No numbers, units, limits, obligations, negations or conditions changed. Needs human judgment."
+        ],
+        "before": "Settings are synced from the cloud account.",
+        "after": "Settings are synced to the cloud account.",
+        "note": null
+      },
+      {
+        "id": "E46",
+        "category": "typo",
+        "label": "editorial",
+        "mustBeSubstantive": false,
+        "trivial": false,
+        "reasons": [
+          "No numbers, units, limits, obligations, negations or conditions changed. Needs human judgment."
+        ],
+        "before": "App shall show active insulin (IOB) and carbs (COB) on the home sreen.",
+        "after": "App shall show active insulin (IOB) and carbs (COB) on the home screen.",
+        "note": "Brief demo case R-13."
+      },
+      {
+        "id": "E47",
+        "category": "typo",
+        "label": "editorial",
+        "mustBeSubstantive": false,
+        "trivial": false,
+        "reasons": [
+          "No numbers, units, limits, obligations, negations or conditions changed. Needs human judgment."
+        ],
+        "before": "The pump shall alarm on occluson.",
+        "after": "The pump shall alarm on occlusion.",
+        "note": null
+      },
+      {
+        "id": "E48",
+        "category": "typo",
+        "label": "editorial",
+        "mustBeSubstantive": false,
+        "trivial": false,
+        "reasons": [
+          "No numbers, units, limits, obligations, negations or conditions changed. Needs human judgment."
+        ],
+        "before": "Show the bolus histroy for the last 5 boluses.",
+        "after": "Show the bolus history for the last 5 boluses.",
+        "note": null
+      },
+      {
+        "id": "E49",
+        "category": "typo",
+        "label": "editorial",
+        "mustBeSubstantive": true,
+        "trivial": false,
+        "reasons": [
+          "Numbers and quantities changed: [\"15\"] → [\"15 minutes\"]",
+          "Units changed: {} → {\"minutes\":1}"
+        ],
+        "before": "The reservoir alarm repeats every 15 minuets.",
+        "after": "The reservoir alarm repeats every 15 minutes.",
+        "note": "A typo inside a unit word: the guardrail sees a unit appear."
+      },
+      {
+        "id": "E50",
+        "category": "typo",
+        "label": "editorial",
+        "mustBeSubstantive": false,
+        "trivial": false,
+        "reasons": [
+          "No numbers, units, limits, obligations, negations or conditions changed. Needs human judgment."
+        ],
+        "before": "Temporary basal is cancelled when the pump is suspened.",
+        "after": "Temporary basal is cancelled when the pump is suspended.",
+        "note": null
+      },
+      {
+        "id": "E51",
+        "category": "typo",
+        "label": "editorial",
+        "mustBeSubstantive": false,
+        "trivial": false,
+        "reasons": [
+          "No numbers, units, limits, obligations, negations or conditions changed. Needs human judgment."
+        ],
+        "before": "The calculater uses the active carb ratio.",
+        "after": "The calculator uses the active carb ratio.",
+        "note": null
+      },
+      {
+        "id": "E52",
+        "category": "formatting",
+        "label": "editorial",
+        "mustBeSubstantive": false,
+        "trivial": true,
+        "reasons": [
+          "Only whitespace, case or punctuation changed."
+        ],
+        "before": "The pump shall alarm on occlusion",
+        "after": "The pump shall alarm on occlusion.",
+        "note": "Punctuation only."
+      },
+      {
+        "id": "E53",
+        "category": "formatting",
+        "label": "editorial",
+        "mustBeSubstantive": false,
+        "trivial": true,
+        "reasons": [
+          "Only whitespace, case or punctuation changed."
+        ],
+        "before": "the pump shall alarm on occlusion.",
+        "after": "The pump shall alarm on occlusion.",
+        "note": "Case only."
+      },
+      {
+        "id": "E54",
+        "category": "formatting",
+        "label": "editorial",
+        "mustBeSubstantive": false,
+        "trivial": true,
+        "reasons": [
+          "Only whitespace, case or punctuation changed."
+        ],
+        "before": "Max Bolus default  for the Adult profile is 10 U.",
+        "after": "Max Bolus default for the Adult profile is 10 U.",
+        "note": "Whitespace only."
+      },
+      {
+        "id": "E55",
+        "category": "formatting",
+        "label": "editorial",
+        "mustBeSubstantive": true,
+        "trivial": false,
+        "reasons": [
+          "Numbers and quantities changed: [\"10 u\"] → [\"10.0 u\"]"
+        ],
+        "before": "Max Bolus default for the Adult profile is 10 U.",
+        "after": "Max Bolus default for the Adult profile is 10.0 U.",
+        "note": "Same value written differently. The guardrail treats it as a change on purpose (conservative)."
+      },
+      {
+        "id": "E56",
+        "category": "formatting",
+        "label": "editorial",
+        "mustBeSubstantive": false,
+        "trivial": true,
+        "reasons": [
+          "Only whitespace, case or punctuation changed."
+        ],
+        "before": "Show IOB, COB and glucose on the home screen.",
+        "after": "Show IOB, COB, and glucose on the home screen.",
+        "note": "Oxford comma."
+      },
+      {
+        "id": "E57",
+        "category": "reword-safe",
+        "label": "editorial",
+        "mustBeSubstantive": false,
+        "trivial": false,
+        "reasons": [
+          "No numbers, units, limits, obligations, negations or conditions changed. Needs human judgment."
+        ],
+        "before": "The pump shall alarm on occlusion.",
+        "after": "The pump shall alarm on an occlusion.",
+        "note": "Adding \"an\" (the brief's \"adding the\" case)."
+      },
+      {
+        "id": "E58",
+        "category": "reword-safe",
+        "label": "editorial",
+        "mustBeSubstantive": false,
+        "trivial": false,
+        "reasons": [
+          "No numbers, units, limits, obligations, negations or conditions changed. Needs human judgment."
+        ],
+        "before": "Show the bolus wizard after a meal is logged.",
+        "after": "Show the bolus wizard after the meal is logged.",
+        "note": null
+      },
+      {
+        "id": "E59",
+        "category": "reword-safe",
+        "label": "editorial",
+        "mustBeSubstantive": false,
+        "trivial": false,
+        "reasons": [
+          "No numbers, units, limits, obligations, negations or conditions changed. Needs human judgment."
+        ],
+        "before": "If the reservoir is empty, the pump shall stop delivery.",
+        "after": "The pump shall stop delivery if the reservoir is empty.",
+        "note": "Clause order swapped; same words."
+      },
+      {
+        "id": "E60",
+        "category": "reword-safe",
+        "label": "editorial",
+        "mustBeSubstantive": false,
+        "trivial": false,
+        "reasons": [
+          "No numbers, units, limits, obligations, negations or conditions changed. Needs human judgment."
+        ],
+        "before": "The app shall display the current basal rate.",
+        "after": "The app shall show the current basal rate.",
+        "note": null
+      },
+      {
+        "id": "E61",
+        "category": "reword-safe",
+        "label": "editorial",
+        "mustBeSubstantive": false,
+        "trivial": false,
+        "reasons": [
+          "No numbers, units, limits, obligations, negations or conditions changed. Needs human judgment."
+        ],
+        "before": "Glucose readings older than 15 minutes are shown greyed out.",
+        "after": "Glucose readings older than 15 minutes are shown in grey.",
+        "note": null
+      },
+      {
+        "id": "E62",
+        "category": "reword-safe",
+        "label": "editorial",
+        "mustBeSubstantive": false,
+        "trivial": false,
+        "reasons": [
+          "No numbers, units, limits, obligations, negations or conditions changed. Needs human judgment."
+        ],
+        "before": "The pump shall log every suspend event.",
+        "after": "Every suspend event shall be logged by the pump.",
+        "note": "Passive voice."
+      },
+      {
+        "id": "E63",
+        "category": "reword-safe",
+        "label": "editorial",
+        "mustBeSubstantive": false,
+        "trivial": false,
+        "reasons": [
+          "No numbers, units, limits, obligations, negations or conditions changed. Needs human judgment."
+        ],
+        "before": "The settings screen lists the active profile.",
+        "after": "The settings screen lists the profile that is active.",
+        "note": null
+      },
+      {
+        "id": "E64",
+        "category": "semantic",
+        "label": "substantive",
+        "mustBeSubstantive": false,
+        "trivial": false,
+        "reasons": [
+          "No numbers, units, limits, obligations, negations or conditions changed. Needs human judgment."
+        ],
+        "before": "Temporary basal requests are capped at the profile maximum.",
+        "after": "Temporary basal requests are capped at the profile maximum, rounded down to pump increments.",
+        "note": "Same rounding change as the line above, phrased without \"and\": nothing the guardrail looks for changes."
+      }
+    ]
+  },
+  "determinism": {
+    "runs": 1000,
+    "issues": 318,
+    "distinctHashes": 1,
+    "pass": true,
+    "firstHash": "3bfd25f0582fad3e677eeea71ebe4d13200eed9d11c62966d2eaaeb53533b527",
+    "unstableParts": []
+  },
+  "speed": {
+    "node": "v22.23.5",
+    "platform": "linux x64",
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cores": 4,
+    "reps": 20,
+    "rows": [
+      {
+        "issues": 50,
+        "medianMs": 0.31,
+        "minMs": 0.28,
+        "maxMs": 0.41
+      },
+      {
+        "issues": 500,
+        "medianMs": 3.51,
+        "minMs": 3.39,
+        "maxMs": 6.82
+      },
+      {
+        "issues": 2000,
+        "medianMs": 21.38,
+        "minMs": 14.94,
+        "maxMs": 34.95
+      },
+      {
+        "issues": 10000,
+        "medianMs": 116.32,
+        "minMs": 103.41,
+        "maxMs": 181.19
+      }
+    ]
+  }
+}
