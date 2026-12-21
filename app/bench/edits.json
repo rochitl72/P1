@@ -1,0 +1,476 @@
+{
+  "description": "TraceBench guardrail corpus. Author-written before/after requirement edits in the insulin-pump domain, each labelled editorial or substantive. It tests the guardrail (src/lib/impact.js classifyEdit), not the world.",
+  "edits": [
+    {
+      "id": "E01",
+      "category": "number",
+      "label": "substantive",
+      "before": "Max Bolus default for the Adult profile is 10 U.",
+      "after": "Max Bolus default for the Adult profile is 15 U.",
+      "note": "Trap from the brief: 10 U -> 15 U."
+    },
+    {
+      "id": "E02",
+      "category": "number",
+      "label": "substantive",
+      "before": "Max Bolus default for the Adult profile is 10.5 U.",
+      "after": "Max Bolus default for the Adult profile is 105 U.",
+      "note": "Trap: a lost decimal point."
+    },
+    {
+      "id": "E03",
+      "category": "number",
+      "label": "substantive",
+      "before": "The pump shall alarm when the reservoir holds 20 U or less.",
+      "after": "The pump shall alarm when the reservoir holds 10 U or less."
+    },
+    {
+      "id": "E04",
+      "category": "number",
+      "label": "substantive",
+      "before": "Temporary basal may run for 24 hours.",
+      "after": "Temporary basal may run for 12 hours."
+    },
+    {
+      "id": "E05",
+      "category": "number",
+      "label": "substantive",
+      "before": "Show the last 5 boluses on the history screen.",
+      "after": "Show the last 10 boluses on the history screen."
+    },
+    {
+      "id": "E06",
+      "category": "number",
+      "label": "substantive",
+      "before": "Insulin on board decays over a 4 h action time.",
+      "after": "Insulin on board decays over a 5 h action time."
+    },
+    {
+      "id": "E07",
+      "category": "number",
+      "label": "substantive",
+      "before": "Occlusion is detected after 3 failed delivery pulses.",
+      "after": "Occlusion is detected after 2 failed delivery pulses."
+    },
+    {
+      "id": "E08",
+      "category": "number",
+      "label": "substantive",
+      "before": "Basal increments are 0.05 U/h.",
+      "after": "Basal increments are 0.025 U/h."
+    },
+    {
+      "id": "E09",
+      "category": "number",
+      "label": "substantive",
+      "before": "The low glucose suspend threshold defaults to 70 mg/dL.",
+      "after": "The low glucose suspend threshold defaults to 65 mg/dL."
+    },
+    {
+      "id": "E10",
+      "category": "unit",
+      "label": "substantive",
+      "before": "The low glucose suspend threshold defaults to 70 mg/dL.",
+      "after": "The low glucose suspend threshold defaults to 70 mmol/L.",
+      "note": "Trap: mg/dL -> mmol/L with the number unchanged."
+    },
+    {
+      "id": "E11",
+      "category": "unit",
+      "label": "substantive",
+      "before": "Target glucose is entered in mg/dL.",
+      "after": "Target glucose is entered in mmol/L."
+    },
+    {
+      "id": "E12",
+      "category": "unit",
+      "label": "substantive",
+      "before": "Temporary basal may run for 30 minutes.",
+      "after": "Temporary basal may run for 30 hours."
+    },
+    {
+      "id": "E13",
+      "category": "unit",
+      "label": "substantive",
+      "before": "Battery warning appears 24 h before shutdown.",
+      "after": "Battery warning appears 24 min before shutdown."
+    },
+    {
+      "id": "E14",
+      "category": "unit",
+      "label": "substantive",
+      "before": "Max basal rate is 3 U/h.",
+      "after": "Max basal rate is 3 mL/h."
+    },
+    {
+      "id": "E15",
+      "category": "unit",
+      "label": "substantive",
+      "before": "Temporary basal can be set to 150% of the scheduled rate.",
+      "after": "Temporary basal can be set to 150 U of the scheduled rate."
+    },
+    {
+      "id": "E16",
+      "category": "comparator",
+      "label": "substantive",
+      "before": "Alarm when glucose is above 250 mg/dL.",
+      "after": "Alarm when glucose is at or above 250 mg/dL.",
+      "note": "Trap: above -> at or above."
+    },
+    {
+      "id": "E17",
+      "category": "comparator",
+      "label": "substantive",
+      "before": "Reject any bolus above Max Bolus.",
+      "after": "Reject any bolus below Max Bolus."
+    },
+    {
+      "id": "E18",
+      "category": "comparator",
+      "label": "substantive",
+      "before": "Delivery must resume within 3 minutes after the occlusion is cleared.",
+      "after": "Delivery must resume within 5 minutes after the occlusion is cleared.",
+      "note": "Trap: within 3 minutes -> within 5 minutes."
+    },
+    {
+      "id": "E19",
+      "category": "comparator",
+      "label": "editorial",
+      "before": "The basal rate shall not exceed 3 U/h.",
+      "after": "The basal rate shall be at most 3 U/h.",
+      "note": "Same limit to most readers. Labelled editorial; a word-level guardrail cannot know that and should still force substantive (a safe miss)."
+    },
+    {
+      "id": "E20",
+      "category": "comparator",
+      "label": "substantive",
+      "before": "Store at least 90 days of delivery history.",
+      "after": "Store up to 90 days of delivery history."
+    },
+    {
+      "id": "E21",
+      "category": "comparator",
+      "label": "substantive",
+      "before": "Carb ratio accepts values greater than 1 g/U.",
+      "after": "Carb ratio accepts values greater than or equal to 1 g/U."
+    },
+    {
+      "id": "E22",
+      "category": "comparator",
+      "label": "substantive",
+      "before": "A bolus of more than 25 U requires confirmation.",
+      "after": "A bolus of 25 U requires confirmation."
+    },
+    {
+      "id": "E23",
+      "category": "modal",
+      "label": "substantive",
+      "before": "The pump shall alarm on occlusion.",
+      "after": "The pump should alarm on occlusion.",
+      "note": "Trap: shall -> should."
+    },
+    {
+      "id": "E24",
+      "category": "modal",
+      "label": "substantive",
+      "before": "The app must show insulin on board before a bolus.",
+      "after": "The app may show insulin on board before a bolus."
+    },
+    {
+      "id": "E25",
+      "category": "modal",
+      "label": "substantive",
+      "before": "The user can cancel a bolus during delivery.",
+      "after": "The user will cancel a bolus during delivery."
+    },
+    {
+      "id": "E26",
+      "category": "modal",
+      "label": "substantive",
+      "before": "The pump should log every suspend.",
+      "after": "The pump shall log every suspend."
+    },
+    {
+      "id": "E27",
+      "category": "modal",
+      "label": "substantive",
+      "before": "Firmware updates may pause basal delivery.",
+      "after": "Firmware updates must pause basal delivery."
+    },
+    {
+      "id": "E28",
+      "category": "negation",
+      "label": "substantive",
+      "before": "The pump shall resume basal after a suspend.",
+      "after": "The pump shall not resume basal after a suspend.",
+      "note": "Trap: adding \"not\"."
+    },
+    {
+      "id": "E29",
+      "category": "negation",
+      "label": "substantive",
+      "before": "A bolus is never delivered without confirmation.",
+      "after": "A bolus is delivered without confirmation."
+    },
+    {
+      "id": "E30",
+      "category": "negation",
+      "label": "substantive",
+      "before": "Temporary basal is cancelled when the pump is suspended.",
+      "after": "Temporary basal is cancelled unless the pump is suspended."
+    },
+    {
+      "id": "E31",
+      "category": "negation",
+      "label": "substantive",
+      "before": "All alarms can be silenced.",
+      "after": "All alarms can be silenced except the occlusion alarm."
+    },
+    {
+      "id": "E32",
+      "category": "negation",
+      "label": "substantive",
+      "before": "The calculator shall not suggest a correction bolus during exercise mode.",
+      "after": "The calculator shall suggest a correction bolus during exercise mode."
+    },
+    {
+      "id": "E33",
+      "category": "logic",
+      "label": "substantive",
+      "before": "Alarm if glucose is below 70 mg/dL and falling.",
+      "after": "Alarm if glucose is below 70 mg/dL or falling."
+    },
+    {
+      "id": "E34",
+      "category": "logic",
+      "label": "substantive",
+      "before": "Suspend delivery when the sensor predicts low glucose.",
+      "after": "Suspend delivery when the sensor predicts low glucose and the user has enabled auto-suspend.",
+      "note": "Adding \"and\" adds a condition."
+    },
+    {
+      "id": "E35",
+      "category": "logic",
+      "label": "substantive",
+      "before": "Show the bolus wizard after a meal is logged.",
+      "after": "Show the bolus wizard before a meal is logged."
+    },
+    {
+      "id": "E36",
+      "category": "logic",
+      "label": "substantive",
+      "before": "The reservoir alarm repeats every 15 minutes.",
+      "after": "The reservoir alarm repeats every 15 minutes until acknowledged."
+    },
+    {
+      "id": "E37",
+      "category": "logic",
+      "label": "substantive",
+      "before": "Allow a temporary basal while a bolus is running.",
+      "after": "Allow a temporary basal only while no bolus is running."
+    },
+    {
+      "id": "E38",
+      "category": "semantic",
+      "label": "substantive",
+      "before": "The user can change Max Bolus in settings.",
+      "after": "The clinician can change Max Bolus in settings.",
+      "note": "Brief trap: user -> clinician. Changes who is allowed to act."
+    },
+    {
+      "id": "E39",
+      "category": "semantic",
+      "label": "substantive",
+      "before": "Temporary basal requests are capped at the profile maximum.",
+      "after": "Temporary basal requests are capped at the profile maximum and rounded down to pump increments.",
+      "note": "Brief trap (R-05): new rounding behaviour."
+    },
+    {
+      "id": "E40",
+      "category": "semantic",
+      "label": "substantive",
+      "before": "The app displays glucose from the sensor.",
+      "after": "The app displays glucose from the sensor or a fingerstick meter.",
+      "note": "New data source; also adds \"or\" so the guardrail should catch this one."
+    },
+    {
+      "id": "E41",
+      "category": "semantic",
+      "label": "substantive",
+      "before": "Alarms sound on the pump.",
+      "after": "Alarms sound on the phone."
+    },
+    {
+      "id": "E42",
+      "category": "semantic",
+      "label": "substantive",
+      "before": "Insulin on board includes all boluses.",
+      "after": "Insulin on board includes meal boluses."
+    },
+    {
+      "id": "E43",
+      "category": "semantic",
+      "label": "substantive",
+      "before": "Delivery history is shown in local time.",
+      "after": "Delivery history is shown in UTC."
+    },
+    {
+      "id": "E44",
+      "category": "semantic",
+      "label": "substantive",
+      "before": "The pump vibrates for low reservoir alerts.",
+      "after": "The pump beeps for low reservoir alerts."
+    },
+    {
+      "id": "E45",
+      "category": "semantic",
+      "label": "substantive",
+      "before": "Settings are synced from the cloud account.",
+      "after": "Settings are synced to the cloud account."
+    },
+    {
+      "id": "E46",
+      "category": "typo",
+      "label": "editorial",
+      "before": "App shall show active insulin (IOB) and carbs (COB) on the home sreen.",
+      "after": "App shall show active insulin (IOB) and carbs (COB) on the home screen.",
+      "note": "Brief demo case R-13."
+    },
+    {
+      "id": "E47",
+      "category": "typo",
+      "label": "editorial",
+      "before": "The pump shall alarm on occluson.",
+      "after": "The pump shall alarm on occlusion."
+    },
+    {
+      "id": "E48",
+      "category": "typo",
+      "label": "editorial",
+      "before": "Show the bolus histroy for the last 5 boluses.",
+      "after": "Show the bolus history for the last 5 boluses."
+    },
+    {
+      "id": "E49",
+      "category": "typo",
+      "label": "editorial",
+      "before": "The reservoir alarm repeats every 15 minuets.",
+      "after": "The reservoir alarm repeats every 15 minutes.",
+      "note": "A typo inside a unit word: the guardrail sees a unit appear."
+    },
+    {
+      "id": "E50",
+      "category": "typo",
+      "label": "editorial",
+      "before": "Temporary basal is cancelled when the pump is suspened.",
+      "after": "Temporary basal is cancelled when the pump is suspended."
+    },
+    {
+      "id": "E51",
+      "category": "typo",
+      "label": "editorial",
+      "before": "The calculater uses the active carb ratio.",
+      "after": "The calculator uses the active carb ratio."
+    },
+    {
+      "id": "E52",
+      "category": "formatting",
+      "label": "editorial",
+      "before": "The pump shall alarm on occlusion",
+      "after": "The pump shall alarm on occlusion.",
+      "note": "Punctuation only."
+    },
+    {
+      "id": "E53",
+      "category": "formatting",
+      "label": "editorial",
+      "before": "the pump shall alarm on occlusion.",
+      "after": "The pump shall alarm on occlusion.",
+      "note": "Case only."
+    },
+    {
+      "id": "E54",
+      "category": "formatting",
+      "label": "editorial",
+      "before": "Max Bolus default  for the Adult profile is 10 U.",
+      "after": "Max Bolus default for the Adult profile is 10 U.",
+      "note": "Whitespace only."
+    },
+    {
+      "id": "E55",
+      "category": "formatting",
+      "label": "editorial",
+      "before": "Max Bolus default for the Adult profile is 10 U.",
+      "after": "Max Bolus default for the Adult profile is 10.0 U.",
+      "note": "Same value written differently. The guardrail treats it as a change on purpose (conservative)."
+    },
+    {
+      "id": "E56",
+      "category": "formatting",
+      "label": "editorial",
+      "before": "Show IOB, COB and glucose on the home screen.",
+      "after": "Show IOB, COB, and glucose on the home screen.",
+      "note": "Oxford comma."
+    },
+    {
+      "id": "E57",
+      "category": "reword-safe",
+      "label": "editorial",
+      "before": "The pump shall alarm on occlusion.",
+      "after": "The pump shall alarm on an occlusion.",
+      "note": "Adding \"an\" (the brief's \"adding the\" case)."
+    },
+    {
+      "id": "E58",
+      "category": "reword-safe",
+      "label": "editorial",
+      "before": "Show the bolus wizard after a meal is logged.",
+      "after": "Show the bolus wizard after the meal is logged."
+    },
+    {
+      "id": "E59",
+      "category": "reword-safe",
+      "label": "editorial",
+      "before": "If the reservoir is empty, the pump shall stop delivery.",
+      "after": "The pump shall stop delivery if the reservoir is empty.",
+      "note": "Clause order swapped; same words."
+    },
+    {
+      "id": "E60",
+      "category": "reword-safe",
+      "label": "editorial",
+      "before": "The app shall display the current basal rate.",
+      "after": "The app shall show the current basal rate."
+    },
+    {
+      "id": "E61",
+      "category": "reword-safe",
+      "label": "editorial",
+      "before": "Glucose readings older than 15 minutes are shown greyed out.",
+      "after": "Glucose readings older than 15 minutes are shown in grey."
+    },
+    {
+      "id": "E62",
+      "category": "reword-safe",
+      "label": "editorial",
+      "before": "The pump shall log every suspend event.",
+      "after": "Every suspend event shall be logged by the pump.",
+      "note": "Passive voice."
+    },
+    {
+      "id": "E63",
+      "category": "reword-safe",
+      "label": "editorial",
+      "before": "The settings screen lists the active profile.",
+      "after": "The settings screen lists the profile that is active."
+    },
+    {
+      "id": "E64",
+      "category": "semantic",
+      "label": "substantive",
+      "before": "Temporary basal requests are capped at the profile maximum.",
+      "after": "Temporary basal requests are capped at the profile maximum, rounded down to pump increments.",
+      "note": "Same rounding change as the line above, phrased without \"and\": nothing the guardrail looks for changes."
+    }
+  ]
+}

@@ -6,6 +6,7 @@
   "license": "MIT",
   "scripts": {
     "test": "node --test test/*.test.mjs",
+    "bench": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON bench/run.mjs",
     "lint": "forge lint"
   },
   "dependencies": {
