@@ -79,4 +79,4 @@ Next:
 3. Test the MCP server from an outside client; confirm Fix with Rovo prompt prefill.
 4. Test on a second clean site, then README, Devpost text, video. Deadline 22 Dec 2026 12:00 PM PT.
 
-Mac setup: git clone https://github.com/rochitl72/P1, cd P1/app, npm install, npm i -g @forge/cli, forge login (needs your Atlassian API token, paste it yourself in the terminal), then forge deploy -e development.
+Mac setup: git clone https://github.com/rochitl72/TraceGuard, cd TraceGuard/app, npm install, npm i -g @forge/cli, forge login (needs your Atlassian API token, paste it yourself in the terminal), then forge deploy -e development.

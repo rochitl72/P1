@@ -26,4 +26,4 @@ Forge storage data stays while the app is installed and is deleted by Atlassian 
 
 ## Contact
 
-Open an issue at https://github.com/rochitl72/P1/issues.
+Open an issue at https://github.com/rochitl72/TraceGuard/issues.
