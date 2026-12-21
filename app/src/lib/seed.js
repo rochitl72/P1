@@ -1,7 +1,7 @@
 import { route } from '@forge/api';
 import { kvs } from '@forge/kvs';
 import { jira, getIssueTypes, pickIssueType, adfText } from './jira';
-import { PROJECT, REQUIREMENTS, TESTS, RISKS, STALE_EDITS } from './seedData';
+import { PROJECT, REQUIREMENTS, TESTS, RISKS, STALE_EDITS, REQ_DESCRIPTIONS, TEST_STEPS } from './seedData';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -82,7 +82,7 @@ export async function seedIssues({ projectKey = PROJECT.key } = {}) {
       issueTypeId: storyId,
       summary: `[${ref}] ${summary}`,
       labels: ['traceguard-demo', 'requirement', ...(safety ? ['safety-critical'] : [])],
-      description: ['Software requirement (IEC 62304 class C item).', summary],
+      description: ['Software requirement (IEC 62304 class C item).', REQ_DESCRIPTIONS[ref] || summary],
     })),
     ...TESTS.map(([ref, summary, , result]) => ({
       ref,
@@ -91,11 +91,8 @@ export async function seedIssues({ projectKey = PROJECT.key } = {}) {
       labels: ['traceguard-demo', 'test', ...(result === 'pass' ? ['result-pass'] : result === 'fail' ? ['result-fail'] : [])],
       description: [
         'Verification test case.',
-        result === 'fail'
-          ? 'Last run: FAILED. Loop kept using the 13-minute-old reading for one cycle.'
-          : result === 'pass'
-            ? 'Last run: PASSED.'
-            : 'Not run yet.',
+        TEST_STEPS[ref] && result !== 'fail' ? `Steps: ${TEST_STEPS[ref]}` : null,
+        result === 'fail' ? TEST_STEPS[ref] || 'Last run: FAILED.' : result === 'pass' ? 'Last run: PASSED.' : 'Not run yet.',
       ],
     })),
     ...RISKS.map(([ref, summary, severity]) => ({

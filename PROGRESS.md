@@ -1,6 +1,40 @@
-﻿# Progress log
+# Progress log
 
 Newest first. Anyone (or any machine) picking this up: read **Next steps** first.
+
+## Final push (20 Dec 2026, branch claude/project-thread-wy3shi)
+
+Working from the final-push brief. Branch is `claude/project-thread-wy3shi` (the session's branch), not `final-push`. Known-good tag: `pre-final-push` (= main at 055059f).
+
+### Phase 0 baseline
+- `npm ci && npm test`: 4/4 pass.
+- Dev site numbers before this work (from 20 Dec checks): coverage 73%, risk coverage 60%, 11 gaps (8 high, 2 medium, 1 low).
+- Calls without a user: only the `reqGuard` product trigger. Everything else (UI resolvers, Rovo actions, MCP tools) runs with a user. `jira()`/`confluence()` used to fall back silently to the app identity on any thrown error.
+
+### Phase 1 and 2 code (done, deployed to development 20 Dec 16:11 UTC)
+- 1.2 Evidence space: KVS `settings:{projectKey}`; setup page field + "Create evidence space" (v2 POST /wiki/api/v2/spaces, then v1); demo loader creates the space; publish order: input → setting → space with project key → `NO_EVIDENCE_SPACE`. Never "first space".
+- 1.3 Engine: normalisation moved to pure `src/lib/normalise.js`. (a) Done is not a pass (`doneCountsAsPass`, default false). (b) Result time = last result-label change or verification record; spec time = last summary/description/AC edit or null; full changelog fetched when search truncates it. (c) TEST_NOT_RUN high with no passing test; STALE high on safety-critical; `safety` flag; safety-first sort. (d) `risk-acceptable` → state accepted, no gap, own table. (e) Clause citations per the brief's table (clause groups where unsure). (f) Sorted, order-independent output (50-order hash test). (g) No silent user→app fallback; trigger passes `asApp` explicitly; `currentUser()`; confirmations name the user. (h) `truncated` carried to summary, page, agent output, evidence pack.
+- 2.1 Change-impact review: `src/lib/impact.js` guardrail, `impactStore.js`, actions `get-change-impact` (GET) and `record-impact-decision` (CREATE; STALE_REVIEW, GUARDRAIL_REFUSED; recomputes server-side). Engine suppresses stale only when an editorial decision covers the latest edit. STALE prompt on the page, decision on matrix and issue panel, live-guard comment hint. Seed data per Appendix C (R-01 10 U, T-01 boundaries, R-13 "sreen", T-05 steps). Reset clears decisions and settings.
+- 2.2 Verification records: `traceguard-verification` issue property (result, build, tester, testerName, recordedAt), `jira:entityProperty` index (tgResult, tgBuild, tgRecordedAt, tgTester), `build` input on record-test-result, fetched via `properties=` on search/jql. Note: tgBuild is a `string` alias, so JQL uses `tgBuild = "2.1.0"` (exact match), not `~`.
+- 2.3 Evidence pack: one page per release titled `TraceGuard evidence · {project} · {release|current}`, upserted (new version with message); provenance block (time, name + account ID, engine version 2.0.0, SHA-256 input hash); decisions, verification records, accepted risks, truncation warning; sign-off note; content property `traceguard-provenance`.
+- 2.4 MCP tools = get-audit-readiness, get-requirement-trace, get-change-impact, create-missing-test, publish-evidence-page. Rovo skill `traceguard-audit-review` (app/skills/…/SKILL.md) on the agent; `app.rovo` metadata (tag tguard) for the 5 Jan 2027 rule; open skill at skills/traceguard/SKILL.md + skills/README.md.
+- 1.4 wording: page "How it works" now says 8 actions + skill, 5 MCP tools, Rovo-credit wording instead of "$0"; trend chart labelled "Includes 7 days of sample history…".
+- Tests: 47 pass (engine, 29 guardrail cases, evidence hash/HTML).
+
+### Smoke test on the dev site (20 Dec, ~16:20–16:35 UTC, Mac Chrome)
+- Reset demo (deleted project IPUMP), Load demo data: all 6 steps OK; Confluence space IPUMP created automatically and saved as the evidence space.
+- Page: **73% coverage, 60% risk coverage, 11 gaps (10 high, 0 medium, 1 low)**, safety-critical first.
+- Fix with Rovo on IPUMP-19 opened TraceGuard Auditor with the prompt filled in and sent (PROGRESS item "never confirmed" is now confirmed).
+- Agent proposed a test, Rovo confirm card, created IPUMP-53. Page stayed at 73%. "I ran IPUMP-53 on build 2.1.0 and it passed": confirm card showed Build 2.1.0; recorded by Rochit Len. Page: **77%, 10 gaps, 9 high**. JQL `tgResult = pass AND tgBuild = "2.1.0"` returns IPUMP-53.
+- R-01 (IPUMP-1) description 10 U → 15 U: live guard (as app) commented and added needs-reverification. "Review the change to IPUMP-1": substantive, cited the numbers rule, named IPUMP-23 with 14.9/15.0/15.1 U, risk IPUMP-43 critical. Asked to record it as editorial: the agent refused on the guardrail (it did not call the action, so the server-side GUARDRAIL_REFUSED path was not exercised on site). Substantive decision recorded with comment naming Rochit Len.
+- R-13 (IPUMP-13) summary "sreen" → "screen": agent proposed editorial; confirmed; flag removed; gap cleared; issue panel shows "Latest change review: editorial" with rationale. Page: 73%, 11 gaps, 10 high (R-01 now stale).
+- Publish evidence twice: one page, versions 1 and 2, both by Rochit Len, version message "Coverage 73% · 10 high gaps · generated by Rochit Len", identical SHA-256 hash 598e24ee…9858 in both versions; all 8 sections present; content property traceguard-provenance stored.
+- Bug found and fixed: the release field dropped characters ("2.1" became "1"), so a test page "TraceGuard evidence · IPUMP · 1" exists in space IPUMP. Fixed (uncontrolled Textfield); redeployed.
+
+### Not done yet / cut
+- 1.1a clean-site install: skipped for now by the owner's decision (second account), maybe Tuesday.
+- 2.4 external MCP client connection: tools enabled on 20 Dec for both dev installs (Jira and Confluence) in Atlassian Administration > Connected apps > traceguard > Expose tools to MCP-compatible apps. Outside-client call not yet verified (endpoint https://mcp.atlassian.com/forge/59268ec0-8419-4543-bf89-4680948d9367).
+- 2.5 workflow validator, 2.7 automation digest: optional, not started. 2.6 scheduled snapshot: done.
 
 ## Next steps
 
