@@ -27,6 +27,7 @@ import { seedProject, seedIssues, seedLinks, seedStale, clearSeedRefs } from './
 import { PROJECT } from './lib/seedData';
 import { recordSnapshot, seedDemoHistory, clearHistory, getTrackedProjects, trackProject, untrackProject } from './lib/history';
 import { route } from '@forge/api';
+import { kvs } from '@forge/kvs';
 
 /* ------------------------------------------------------------------ */
 /* helpers                                                             */
@@ -519,6 +520,18 @@ resolver.define('seedStep', async ({ payload }) => {
 /* Live guard: runs when a Jira issue is updated (event, no polling)    */
 /* ------------------------------------------------------------------ */
 
+const GUARD_WINDOW_MS = 120000;
+async function claimGuard(key) {
+  const claimKey = `guard-claim:${key}`;
+  const prev = await kvs.get(claimKey);
+  if (prev && Date.now() - prev.at < GUARD_WINDOW_MS) return false;
+  const token = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  await kvs.set(claimKey, { token, at: Date.now() });
+  await new Promise((r) => setTimeout(r, 1500));
+  const now = await kvs.get(claimKey);
+  return now?.token === token;
+}
+
 export async function reqGuard(event) {
   // Product triggers have no user: every call here runs as the app, explicitly.
   const items = event?.changelog?.items || [];
@@ -529,6 +542,9 @@ export async function reqGuard(event) {
   const issue = await getIssue(key, 'labels', { asApp });
   const labels = issue.fields.labels || [];
   if (roleOf(labels) !== 'requirement' || labels.includes('needs-reverification')) return;
+  // Jira can deliver the same edit more than once, and the deliveries run in parallel.
+  // Claim the issue for two minutes; when two runs claim at once, the last writer wins.
+  if (!(await claimGuard(key))) return;
   const jql = `issue in linkedIssues("${key}") AND labels = "test"`;
   const d = await jira(
     route`/rest/api/3/search/jql?jql=${jql}&fields=${'labels,status,created,updated'}&properties=${VERIFICATION_PROPERTY}&expand=changelog&maxResults=${50}`,
