@@ -2,8 +2,9 @@ import api, { route } from '@forge/api';
 import { DEFAULT_CONFIG } from './gaps';
 
 /**
- * Call Jira as the current user (permission-aware). Some contexts (web triggers,
- * scheduled jobs) have no user, so fall back to the app identity there.
+ * Call Jira as the current user (permission-aware), so Jira records who changed what.
+ * Contexts with no user (product trigger, scheduled trigger, workflow validator) must pass
+ * asApp: true explicitly. There is no silent fallback from the user to the app identity.
  */
 export async function jira(path, { method = 'GET', body, asApp = false } = {}) {
   const opts = {
@@ -11,13 +12,7 @@ export async function jira(path, { method = 'GET', body, asApp = false } = {}) {
     headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
   };
   if (body !== undefined) opts.body = JSON.stringify(body);
-  let res;
-  try {
-    res = await (asApp ? api.asApp() : api.asUser()).requestJira(path, opts);
-  } catch (e) {
-    if (asApp) throw e;
-    res = await api.asApp().requestJira(path, opts);
-  }
+  const res = await (asApp ? api.asApp() : api.asUser()).requestJira(path, opts);
   const text = await res.text();
   let data = null;
   try {
@@ -38,72 +33,76 @@ export async function jira(path, { method = 'GET', body, asApp = false } = {}) {
   return data;
 }
 
-const SPEC_FIELDS = new Set(['summary', 'description', 'Acceptance Criteria', 'acceptance criteria']);
-const RESULT_FIELDS = new Set(['status', 'labels', 'resolution']);
+export { roleOf, normaliseIssue, lastChange, adfToText } from './normalise';
+import { normaliseIssue, changelogTruncated, VERIFICATION_PROPERTY } from './normalise';
 
-function lastChange(changelog, fieldSet) {
-  let latest = null;
-  for (const h of changelog?.histories || []) {
-    if ((h.items || []).some((it) => fieldSet.has(it.field))) {
-      if (!latest || Date.parse(h.created) > Date.parse(latest)) latest = h.created;
-    }
+const MAX_PAGES = 20;
+const PAGE_SIZE = 100;
+
+/** Full change history of one issue (GET /rest/api/3/issue/{key}/changelog, paged, oldest first). */
+export async function fetchAllChangelog(key, { asApp = false } = {}) {
+  const out = [];
+  for (let startAt = 0, i = 0; i < 20; i++) {
+    const d = await jira(route`/rest/api/3/issue/${key}/changelog?startAt=${startAt}&maxResults=${100}`, { asApp });
+    out.push(...(d.values || []));
+    startAt += (d.values || []).length;
+    if (d.isLast || !(d.values || []).length || startAt >= (d.total ?? 0)) break;
   }
-  return latest;
+  return out;
 }
 
-export function roleOf(labels, config = DEFAULT_CONFIG) {
-  if (labels.includes(config.requirementLabel)) return 'requirement';
-  if (labels.includes(config.testLabel)) return 'test';
-  if (labels.includes(config.riskLabel)) return 'risk';
-  return null;
-}
-
-export function normaliseIssue(raw, config = DEFAULT_CONFIG) {
-  const f = raw.fields || {};
-  const labels = f.labels || [];
-  const links = (f.issuelinks || [])
-    .map((l) => (l.outwardIssue || l.inwardIssue)?.key)
-    .filter(Boolean);
-  const sev = labels.find((l) => l.startsWith('severity-'));
-  return {
-    key: raw.key,
-    id: raw.id,
-    summary: f.summary || '',
-    role: roleOf(labels, config),
-    status: f.status?.name || '',
-    statusCategory: f.status?.statusCategory?.key || '',
-    labels,
-    links,
-    created: f.created,
-    updated: f.updated,
-    safety: labels.includes('safety-critical'),
-    severity: sev ? sev.replace('severity-', '') : null,
-    specChangedAt: lastChange(raw.changelog, SPEC_FIELDS) || f.created,
-    resultChangedAt: lastChange(raw.changelog, RESULT_FIELDS) || f.updated,
-  };
-}
-
-/** Fetch every requirement/test/risk issue in a project (handles paging). */
-export async function fetchTraceIssues(projectKey, config = DEFAULT_CONFIG) {
+/**
+ * Fetch every requirement/test/risk issue in a project (handles paging).
+ * Returns { issues, truncated }: truncated is true when the project has more than
+ * MAX_PAGES x PAGE_SIZE trace items and only the first ones were analysed.
+ */
+export async function fetchTraceIssues(projectKey, config = DEFAULT_CONFIG, { asApp = false } = {}) {
   const safeKey = String(projectKey).replace(/[^A-Za-z0-9_]/g, '');
   const jql = `project = "${safeKey}" AND labels in ("${config.requirementLabel}","${config.testLabel}","${config.riskLabel}") ORDER BY key ASC`;
   const fields = 'summary,status,labels,issuelinks,created,updated,issuetype';
+  const properties = VERIFICATION_PROPERTY;
   const out = [];
   let nextPageToken;
-  for (let page = 0; page < 20; page++) {
+  let truncated = false;
+  for (let page = 0; page < MAX_PAGES; page++) {
     const path = nextPageToken
-      ? route`/rest/api/3/search/jql?jql=${jql}&fields=${fields}&expand=changelog&maxResults=${100}&nextPageToken=${nextPageToken}`
-      : route`/rest/api/3/search/jql?jql=${jql}&fields=${fields}&expand=changelog&maxResults=${100}`;
-    const data = await jira(path);
+      ? route`/rest/api/3/search/jql?jql=${jql}&fields=${fields}&properties=${properties}&expand=changelog&maxResults=${PAGE_SIZE}&nextPageToken=${nextPageToken}`
+      : route`/rest/api/3/search/jql?jql=${jql}&fields=${fields}&properties=${properties}&expand=changelog&maxResults=${PAGE_SIZE}`;
+    const data = await jira(path, { asApp });
     out.push(...(data.issues || []));
     nextPageToken = data.nextPageToken;
     if (!nextPageToken || data.isLast) break;
+    if (page === MAX_PAGES - 1) truncated = true;
   }
-  return out.map((i) => normaliseIssue(i, config)).filter((i) => i.role);
+  // Search returns only the most recent part of a long changelog. Fetch the full history for those issues.
+  const partial = out.filter(changelogTruncated);
+  for (let i = 0; i < partial.length; i += 10) {
+    await Promise.all(
+      partial.slice(i, i + 10).map(async (raw) => {
+        raw.changelog = { histories: await fetchAllChangelog(raw.key, { asApp }) };
+      }),
+    );
+  }
+  return { issues: out.map((i) => normaliseIssue(i, config)).filter((i) => i.role), truncated };
 }
 
-export async function getIssue(key) {
-  return jira(route`/rest/api/3/issue/${key}?fields=summary,status,labels,issuelinks,project,issuetype`);
+const ISSUE_FIELDS = 'summary,status,labels,issuelinks,project,issuetype';
+
+export async function getIssue(key, fields = ISSUE_FIELDS, { asApp = false, properties } = {}) {
+  return properties
+    ? jira(route`/rest/api/3/issue/${key}?fields=${fields}&properties=${properties}`, { asApp })
+    : jira(route`/rest/api/3/issue/${key}?fields=${fields}`, { asApp });
+}
+
+/** The user the current call runs as. */
+export async function currentUser() {
+  const me = await jira(route`/rest/api/3/myself`);
+  return { accountId: me.accountId, displayName: me.displayName || 'unknown user' };
+}
+
+/** Write a JSON issue property (as the user unless asApp). */
+export async function setIssueProperty(key, propertyKey, value, { asApp = false } = {}) {
+  return jira(route`/rest/api/3/issue/${key}/properties/${propertyKey}`, { method: 'PUT', body: value, asApp });
 }
 
 export async function getIssueTypes(projectKey) {
@@ -149,18 +148,18 @@ export async function linkIssues(fromKey, toKey, typeName = 'Relates') {
   });
 }
 
-export async function setLabels(key, add = [], remove = []) {
+export async function setLabels(key, add = [], remove = [], { asApp = false } = {}) {
   const ops = [...add.map((l) => ({ add: l })), ...remove.map((l) => ({ remove: l }))];
-  return jira(route`/rest/api/3/issue/${key}`, { method: 'PUT', body: { update: { labels: ops } } });
+  return jira(route`/rest/api/3/issue/${key}`, { method: 'PUT', body: { update: { labels: ops } }, asApp });
 }
 
-export async function addComment(key, text) {
-  return jira(route`/rest/api/3/issue/${key}/comment`, { method: 'POST', body: { body: adfText([text]) } });
+export async function addComment(key, text, { asApp = false } = {}) {
+  return jira(route`/rest/api/3/issue/${key}/comment`, { method: 'POST', body: { body: adfText([text]) }, asApp });
 }
 
-export async function siteUrl() {
+export async function siteUrl({ asApp = false } = {}) {
   try {
-    const info = await jira(route`/rest/api/3/serverInfo`);
+    const info = await jira(route`/rest/api/3/serverInfo`, { asApp });
     return info.baseUrl;
   } catch {
     return '';

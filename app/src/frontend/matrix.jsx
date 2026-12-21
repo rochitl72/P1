@@ -27,13 +27,14 @@ import { invoke, rovo } from '@forge/bridge';
 
 const SEV = { high: 'removed', medium: 'moved', low: 'default' };
 const RESULT = { passed: 'success', failed: 'removed', 'not-run': 'default' };
-const RISK = { controlled: 'success', unverified: 'moved', unmitigated: 'removed' };
+const RISK = { controlled: 'success', unverified: 'moved', unmitigated: 'removed', accepted: 'inprogress' };
 
 const PROMPTS = {
   REQ_NO_TEST: (g) => `${g.issueKey} has no test. Propose a specific verification test for it and, once I confirm, create it.`,
   TEST_FAILED: (g) => `${g.issueKey} has a failing linked test. Explain the audit impact and the fastest way to resolve it.`,
-  TEST_NOT_RUN: (g) => `${g.issueKey} has a linked test with no result. What should I do to close this gap?`,
-  STALE_EVIDENCE: (g) => `${g.issueKey} changed after its test passed. Explain what must be re-verified and how to clear the flag.`,
+  TEST_NOT_RUN: (g) => `${g.issueKey} has a linked test (${g.relatedKey || 'see trace'}) with no result. What must I run, and how do I record the result with its build?`,
+  STALE_EVIDENCE: (g) =>
+    `Review the latest change to ${g.issueKey} using get-change-impact. Is it editorial or substantive? Which linked tests must be re-run, and with which boundary values?`,
   RISK_UNMITIGATED: (g) => `Risk ${g.issueKey} has no risk control. Suggest the best existing requirement to control it, or wording for a new one.`,
   RISK_CONTROL_UNVERIFIED: (g) => `Risk ${g.issueKey} is controlled by requirements without a passing test. What is the shortest path to verified control?`,
   ORPHAN_TEST: (g) => `Test ${g.issueKey} is not linked to any requirement. Which requirement should it trace to, or should it be removed?`,
@@ -105,10 +106,16 @@ function HowItWorks() {
             <Text size="small">Opens the TraceGuard project page, asks the Rovo agent a question, or edits a requirement in Jira.</Text>
           </Node>
           <Node kind="ai" title="2. Rovo agent: TraceGuard Auditor">
-            <Text size="small">Chat in Jira and Confluence. Calls the 6 actions below for facts, cites IEC 62304 / ISO 14971, and asks you before any write.</Text>
+            <Text size="small">
+              Chat in Jira and Confluence. Calls 8 actions for facts and fixes, cites IEC 62304 / ISO 14971, reviews requirement changes, and
+              asks you before any write. Ships with the Rovo skill traceguard-audit-review.
+            </Text>
           </Node>
           <Node kind="ai" title="2b. MCP server (rovo:mcp)">
-            <Text size="small">The same actions are exposed as MCP tools, so other approved AI clients can ask for the audit status too.</Text>
+            <Text size="small">
+              5 tools for other AI clients: audit readiness, requirement trace, change impact, create a test, publish evidence. Anything that
+              can raise the verdict (record a result, link a risk control, waive a change) stays in Rovo behind its confirm card.
+            </Text>
           </Node>
         </Inline>
         <Arrow label="actions and UI resolvers call" />
@@ -116,18 +123,26 @@ function HowItWorks() {
         <Node kind="forge" title="3. Forge app (Atlassian-hosted, runs as the user)">
           <Text size="small">
             Gap engine in plain JavaScript: 7 gap types (no test, failed test, test not run, stale evidence, unmitigated risk, unverified
-            control, orphan test), each with its standard clause. Live guard: an issue-updated event flags a requirement edited after its
-            test passed. Forge key-value storage keeps the coverage history for the trend chart.
+            control, orphan test), each with its standard clause, safety-critical items first. Change-impact guardrail: an edit that changes
+            numbers, units, limits, obligation words, negations or conditions can never be waived as editorial. Live guard: an issue-updated
+            event flags a requirement edited after its test passed. Forge key-value storage keeps change decisions, settings and coverage
+            history.
           </Text>
         </Node>
         <Arrow label="REST with the user's own permissions" />
 
         <Inline space="space.150" shouldWrap>
           <Node kind="data" title="Jira: source of truth">
-            <Text size="small">Issues labelled requirement / test / risk, issue links, changelog (to detect edits after a pass), test result labels.</Text>
+            <Text size="small">
+              Issues labelled requirement / test / risk, issue links, changelog (to detect edits after a pass), result labels, and verification
+              records stored as issue properties (searchable in JQL as tgResult, tgBuild, tgTester, tgRecordedAt).
+            </Text>
           </Node>
           <Node kind="data" title="Confluence: audit evidence">
-            <Text size="small">A dated evidence page with verdict, gaps, traceability matrix, risk table and sign-off, ready for the design history file.</Text>
+            <Text size="small">
+              One page per release, updated in place: provenance, SHA-256 input hash, verdict, gaps, matrix, risks, change decisions,
+              verification records. Page history is the audit trail.
+            </Text>
           </Node>
         </Inline>
         <Arrow label="results shown as" />
@@ -146,9 +161,10 @@ function HowItWorks() {
 
         <SectionMessage appearance="information" title="Trust and cost">
           <Text>
-            Facts come from code, not from a language model. Writes (create a test, link a risk control, record a result, publish evidence)
-            always show Rovo's confirm card first. No external servers, no stored credentials, and no Forge LLM or storage services beyond
-            the free key-value store, so running it costs $0 for a demo.
+            Facts come from code, not from a language model. Code limits the AI: the agent can propose, but the guardrail refuses unsafe
+            waivers and a named person confirms every decision. No infrastructure, no external AI keys, and data stays on Atlassian. Checks
+            (this page, the issue panel, the live guard, the evidence pack) use zero Rovo credits; only conversations with the agent use the
+            site's existing Rovo credits.
           </Text>
         </SectionMessage>
       </Stack>
@@ -262,6 +278,8 @@ function App() {
     ],
   }));
 
+  const firstRecorded = (data.history || []).find((h) => h.source !== 'sample');
+  const hasSample = (data.history || []).some((h) => h.source === 'sample');
   const trend = (data.history || []).flatMap((h) => {
     const date = new Date(h.t).toISOString().slice(5, 10);
     return [
@@ -288,9 +306,10 @@ function App() {
         content: m.tests.length ? (
           <Stack space="space.025">
             {m.tests.map((t) => (
-              <Inline key={t.key} space="space.050">
+              <Inline key={t.key} space="space.050" alignBlock="center">
                 <IssueLink base={data.base} k={t.key} />
                 <Lozenge appearance={RESULT[t.result]}>{t.result}</Lozenge>
+                {t.verification?.build ? <Text size="small">{`build ${t.verification.build}`}</Text> : null}
               </Inline>
             ))}
           </Stack>
@@ -301,7 +320,14 @@ function App() {
       { key: 'r', content: <Text>{m.risks.map((r) => r.key).join(', ') || '–'}</Text> },
       {
         key: 'v',
-        content: m.verified ? <Lozenge appearance="success">verified</Lozenge> : <Lozenge appearance="removed">{`${m.gapCount} gap(s)`}</Lozenge>,
+        content: (
+          <Stack space="space.025">
+            {m.verified ? <Lozenge appearance="success">verified</Lozenge> : <Lozenge appearance="removed">{`${m.gapCount} gap(s)`}</Lozenge>}
+            {m.impactDecision ? (
+              <Text size="small">{`Change: ${m.impactDecision.decision} (${m.impactDecision.actorName}, ${String(m.impactDecision.at).slice(0, 10)})`}</Text>
+            ) : null}
+          </Stack>
+        ),
       },
     ],
   }));
@@ -333,6 +359,11 @@ function App() {
         </Inline>
       </Inline>
 
+      {s.truncated ? (
+        <SectionMessage appearance="warning" title="Analysed the first 2,000 trace items">
+          <Text>This project has more requirement, test and risk issues than TraceGuard reads in one pass. The verdict covers only those.</Text>
+        </SectionMessage>
+      ) : null}
       <SectionMessage
         appearance={s.auditReady ? 'success' : 'warning'}
         title={s.auditReady ? 'Audit ready' : `Not audit ready: ${s.bySeverity.high} high-severity gap(s)`}
@@ -345,7 +376,7 @@ function App() {
 
       <Inline space="space.200" shouldWrap>
         <Stat label="Requirement coverage" value={`${s.coverage}%`} sub={`${s.verifiedRequirements}/${s.requirements} verified`} kind={s.coverage >= 90 ? 'good' : 'warn'} />
-        <Stat label="Risk control coverage" value={`${s.riskCoverage}%`} sub={`${s.controlledRisks}/${s.risks} controlled`} kind={s.riskCoverage >= 90 ? 'good' : 'warn'} />
+        <Stat label="Risk control coverage" value={`${s.riskCoverage}%`} sub={`${s.controlledRisks}/${s.risks - (s.acceptedRisks || 0)} controlled${s.acceptedRisks ? `, ${s.acceptedRisks} accepted` : ''}`} kind={s.riskCoverage >= 90 ? 'good' : 'warn'} />
         <Stat label="Open gaps" value={`${s.gapCount}`} sub={`${s.bySeverity.high} high, ${s.bySeverity.medium || 0} medium, ${s.bySeverity.low || 0} low`} kind={s.bySeverity.high ? 'bad' : 'good'} />
         <Stat label="Tests in scope" value={`${s.tests}`} sub="traced to requirements" kind="neutral" />
       </Inline>
@@ -386,6 +417,12 @@ function App() {
               head={{ cells: [{ key: 'k', content: 'Risk' }, { key: 's', content: 'Hazardous situation' }, { key: 'sev', content: 'Severity' }, { key: 'c', content: 'Controls' }, { key: 'st', content: 'State' }] }}
               rows={riskRows}
             />
+            {s.acceptedRisks ? (
+              <Text size="small">
+                Accepted risks carry the label risk-acceptable and need no control. Record the rationale for each in the risk management file
+                (ISO 14971 clause 6).
+              </Text>
+            ) : null}
           </Box>
         </TabPanel>
         <TabPanel>
@@ -397,24 +434,31 @@ function App() {
           yAccessor="value"
           colorAccessor="series"
           title="Audit-readiness trend"
-          subtitle="Coverage over time, recorded each time this page or the agent checks the project"
+          subtitle="Coverage over time, recorded when this page is opened and once a day by a scheduled check"
           height={260}
           hideMenu
         />
             ) : (
               <Text>The trend chart appears after a few checks of this project.</Text>
             )}
+            {hasSample ? (
+              <Text size="small">
+                Includes 7 days of sample history created by the demo loader
+                {firstRecorded ? `; points from ${new Date(firstRecorded.t).toISOString().slice(0, 10)} on are recorded` : ''}.
+              </Text>
+            ) : null}
           </Box>
         </TabPanel>
         <TabPanel>
           <Box paddingBlock="space.200">
             <Stack space="space.150">
               <Text>
-                Publish a point-in-time evidence page to Confluence with the verdict, gaps, traceability matrix, risk controls and a
-                sign-off table for your design history file.
+                Publish the evidence pack to Confluence: one page per release, updated in place, with provenance (who, when, engine version,
+                SHA-256 input hash), verdict, gaps, traceability matrix, risk controls, change decisions and verification records. Publishing
+                again adds a page version, so page history is the audit trail.
               </Text>
               <Label labelFor="release">Release (optional)</Label>
-              <Textfield id="release" placeholder="e.g. 2.1" value={release} onChange={(e) => setRelease(e.target.value)} />
+              <Textfield id="release" placeholder="e.g. 2.1" defaultValue="" onChange={(e) => setRelease(e.target.value)} />
               <Inline>
                 <Button appearance="primary" onClick={publish} isDisabled={publishing}>
                   {publishing ? 'Publishing…' : 'Publish evidence page'}
@@ -422,14 +466,15 @@ function App() {
               </Inline>
               {published && published.error ? (
                 <SectionMessage appearance="error" title="Could not publish">
-                  <Text>{published.error}</Text>
+                  <Text>{published.message || published.error}</Text>
                 </SectionMessage>
               ) : null}
               {published && !published.error ? (
-                <SectionMessage appearance="success" title="Evidence page published">
+                <SectionMessage appearance="success" title={published.created ? 'Evidence page published' : `Evidence page updated to version ${published.version}`}>
                   <Text>
                     {published.url ? <Link href={published.url} openNewTab>{published.title}</Link> : published.title} in space {published.space}.
                   </Text>
+                  <Text size="small">{`Input hash ${published.hash}`}</Text>
                 </SectionMessage>
               ) : null}
             </Stack>

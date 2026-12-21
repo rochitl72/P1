@@ -42,15 +42,30 @@ function App() {
           <Strong>Verified by</Strong>
           {row.tests.length ? (
             row.tests.map((t) => (
-              <Inline key={t.key} space="space.050">
-                <Text>{t.key}</Text>
-                <Lozenge appearance={RESULT[t.result]}>{t.result}</Lozenge>
-                <Text>{t.summary}</Text>
-              </Inline>
+              <Stack key={t.key} space="space.0">
+                <Inline space="space.050">
+                  <Text>{t.key}</Text>
+                  <Lozenge appearance={RESULT[t.result]}>{t.result}</Lozenge>
+                  <Text>{t.summary}</Text>
+                </Inline>
+                {t.verification ? (
+                  <Text size="small">
+                    {`Recorded ${t.verification.result}${t.verification.build ? ` on build ${t.verification.build}` : ''} by ${t.verification.testerName || 'unknown'}, ${String(t.verification.recordedAt).slice(0, 10)}`}
+                  </Text>
+                ) : null}
+              </Stack>
             ))
           ) : (
             <Lozenge appearance="removed">no test</Lozenge>
           )}
+          {row.impactDecision ? (
+            <SectionMessage appearance={row.impactDecision.decision === 'editorial' ? 'information' : 'warning'} title={`Latest change review: ${row.impactDecision.decision}`}>
+              <Text>{row.impactDecision.rationale}</Text>
+              <Text size="small">
+                {`Confirmed by ${row.impactDecision.actorName} on ${String(row.impactDecision.at).replace('T', ' ').slice(0, 16)} UTC${row.impactDecision.decision === 'substantive' ? '. Evidence stays stale until the tests pass again.' : ''}`}
+              </Text>
+            </SectionMessage>
+          ) : null}
           <Strong>Controls risks</Strong>
           <Text>{row.risks.map((r) => `${r.key} ${r.summary}`).join('; ') || 'None'}</Text>
         </Stack>
@@ -59,7 +74,7 @@ function App() {
         <Stack space="space.050">
           <Inline space="space.050">
             <Strong>Risk state</Strong>
-            <Lozenge appearance={risk.state === 'controlled' ? 'success' : SEV.high}>{risk.state}</Lozenge>
+            <Lozenge appearance={risk.state === 'controlled' ? 'success' : risk.state === 'accepted' ? 'inprogress' : SEV.high}>{risk.state}</Lozenge>
           </Inline>
           <Text>Controlled by: {risk.controls.join(', ') || 'nothing yet'}</Text>
         </Stack>
