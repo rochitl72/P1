@@ -532,7 +532,11 @@ async function claimGuard(key) {
   return now?.token === token;
 }
 
-export async function reqGuard(event) {
+export async function reqGuard(event, context) {
+  // The app is installed in Jira and in Confluence, and each installation receives this Jira event.
+  // Only the Jira installation acts, so the requirement gets one comment.
+  const installContext = context?.installContext || '';
+  if (installContext && !installContext.includes(':jira:')) return;
   // Product triggers have no user: every call here runs as the app, explicitly.
   const items = event?.changelog?.items || [];
   if (!items.some((i) => SPEC_FIELDS.has(i.field))) return;
