@@ -11,7 +11,7 @@ demo load; they are re-checked before submission.
 
 ## Steps (about 15 minutes)
 
-1. **Install.** Open the installation link {{install link}}, choose your site, and install for **Jira and Confluence**. Accept the scopes.
+1. **Install.** Open the installation link given on the TraceGuard Devpost submission page (the Forge Developer Console → TraceGuard → Distribution link), choose your site, and install for **Jira and Confluence**. Accept the scopes.
 2. **Load the demo.** Jira → Settings (cog) → Apps → **TraceGuard setup** → **Load demo data** (about 60 s). It creates project
    IPUMP (22 requirements, 20 tests, 10 risks), the Confluence evidence space IPUMP, and 7 days of trend history that the page labels as sample.
 3. **Open the page.** Project IPUMP → **TraceGuard** in the sidebar. Expect **73% coverage, 11 gaps, 10 high** (risk coverage 60%).
